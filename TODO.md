@@ -78,3 +78,16 @@
 - [ ] اختبر محليًا JavaScript وSQL والتغييرات المتجاوبة؛ راجع الصلاحيات من قاعدة Supabase للقراءة فقط بعد تطبيق migration، ولا تُنشئ حسابات/طلبات/إعجابات تجريبية في قاعدة الإنتاج.
 
 > Status (2026-11-26): Applied feed-profile/friendship and exact Match username/UUID migrations to Supabase. Read-only checks confirm SECURITY DEFINER RPCs are granted to authenticated/service_role as intended and `friendships` has RLS enabled with no direct client policies (RPC-only access). JavaScript syntax and `git diff --check` pass. Real two-account and interactive responsive-browser tests have not been run; no test users or production likes/friendships were created.
+
+
+## إعادة بناء لوحة إدارة IQZodiac — وحدة المستخدمين (المرحلة الأولى)
+- [x] ابدأ من صفحة الإدارة الحالية دون إنشاء لوحة ثانية، واجعلها أساسًا نظيفًا يعرض وحدة `users` فقط حاليًا، من دون المساس بتسجيل دخول الموقع العام أو ميزاته وصفحاته وبياناته.
+- [ ] اعرض قائمة حسابات الموقع مع معلومات Auth الأساسية وحقول الملف الشخصي الحالية المعروفة: الاسم الأول والأخير، العمر، الهاتف، الاسم الظاهر، handle، إعدادات الخصوصية، البلد والمدينة، بلد/مدينة الميلاد، بلد/مدينة الإقامة، اللغة، تاريخ الإنشاء، وتواريخ تأكيد البريد/الهاتف وآخر دخول وحالة التعليق.
+- [ ] أتح تعديل بيانات الملف، ودعوة/إضافة مستخدم عبر بريد تحقق آمن، وطلب إعادة تعيين كلمة المرور عبر البريد، وتعليق الحساب وإعادة تفعيله، وحذفه حذفًا دائمًا بعد تأكيد البريد المستهدف؛ احمِ حسابات المالك من الحذف/التعليق.
+- [x] لا تعرض كلمات المرور التي استخدمها المستخدمون أو hashes أو tokens، ولا تخزنها. وضّح أن Supabase Auth لا يتيح استرجاع كلمات المرور كنص واضح، وقدّم إعادة تعيين رسمية عبر البريد بدلًا منها.
+- [ ] نفّذ قراءة/تعديل/إضافة/تعليق/حذف Auth من Edge Function خادمية تتحقق من JWT ثم من دور المالك `owner` في `salon_owner_roles` في كل طلب. لا تثق بحراسة الواجهة وحدها، ولا تكشف `service_role` في JavaScript أو الاستجابات.
+- [x] أعد حقولًا صريحة ومحدودة فقط من `profiles` وAuth؛ لا تستخدم `select('*')` ولا تكشف أسرارًا أو بيانات غير لازمة. اجعل الوصول للحقول الشخصية محصورًا بالمالك المخول، واستخدم استجابات `no-store`.
+- [ ] سجّل أفعال الإدارة في سجل التدقيق القائم مع هوية الفاعل والوقت، ولا تختبر الكتابة أو البريد أو الحذف على حسابات/بيانات الإنتاج المشتركة.
+- [x] اختبر syntax ومراجعة الكود محليًا فقط، ولا تطبق migration أو تنشر Edge Function أو تدفع إلى GitHub ضمن هذه المرحلة؛ اذكر أي خطوة نشر/تحقق حي متبقية بوضوح.
+
+> Status (2026-11-28): Replaced the existing admin page locally with the Arabic users module and added the owner-checked `admin-users` Edge Function source plus a dedicated password-recovery page. Local JavaScript/TypeScript syntax, HTML/route JSON, browser-secret scan, HTTP static routes, and `git diff --check` pass. The Edge Function is not deployed, so account operations are not live; no invitation/reset email or production account write was performed. Existing local edits in `admin.js` and the permissions migration were inherited and not applied to Supabase.
