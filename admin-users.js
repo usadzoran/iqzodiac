@@ -18,7 +18,10 @@
     email_update_failed: 'تعذر تغيير البريد الإلكتروني.', profile_not_found: 'لا يوجد ملف شخصي مرتبط بهذا الحساب.', invalid_profile_fields: 'تحقق من الاسم واسم المستخدم والعمر واللغة.',
     account_status_update_failed: 'تعذر تغيير حالة الحساب.', email_confirmation_mismatch: 'البريد المدخل لا يطابق بريد الحساب.',
     account_delete_failed: 'تعذر حذف الحساب؛ قد تكون هناك سجلات مرتبطة تحتاج إلى معالجة.', user_not_found: 'الحساب غير موجود.',
-    owner_authorization_unavailable: 'تعذر التحقق من صلاحية المالك من الخادم.', admin_users_operation_failed: 'تعذر تنفيذ العملية. حاول لاحقًا.'
+    owner_authorization_unavailable: 'تعذر التحقق من صلاحية المالك من الخادم.', admin_users_operation_failed: 'تعذر تنفيذ العملية. حاول لاحقًا.',
+    category_list_unavailable: 'تعذر تحميل التصنيفات.', category_create_failed: 'تعذر إضافة التصنيف.', category_update_failed: 'تعذر حفظ التصنيف.', category_not_found: 'التصنيف غير موجود.', invalid_category: 'أدخل اسمي التصنيف بالعربية والإنجليزية.',
+    media_list_unavailable: 'تعذر تحميل قائمة المحتوى.', media_metadata_unavailable: 'تعذر تحميل بيانات الناشر أو التصنيف.', media_preview_unavailable: 'تعذر تجهيز معاينة المحتوى.', media_create_failed: 'تعذر حفظ سجل المحتوى بعد الرفع.', invalid_media_file: 'نوع الملف أو حجمه غير مدعوم.', invalid_storage_path: 'مسار الملف المرفوع غير صالح.', invalid_reel_duration: 'مدة Reel يجب أن تكون بين ثانية و6 دقائق.', video_rights_or_title_required: 'أدخل عنوان الفيديو وأكد امتلاك الحقوق أو الإذن بالنشر.',
+    media_delete_failed: 'تعذر حذف سجل المحتوى.', media_lookup_failed: 'تعذر العثور على المحتوى.', media_not_found: 'المحتوى غير موجود.', media_category_update_failed: 'تعذر تغيير تصنيف المحتوى.', warning_message_required: 'اكتب رسالة الإنذار أولًا.', warning_save_failed: 'تعذر حفظ سجل الإنذار.', warning_notification_failed: 'تعذر إرسال الإنذار إلى صندوق إشعارات الناشر.', self_warning_not_supported: 'لا يمكن إرسال إنذار إلى صاحب الجلسة الحالية.', category_lookup_failed: 'تعذر التحقق من التصنيف.'
   };
   let client = null;
   let rows = [];
@@ -178,7 +181,7 @@
   $('#users-prev').addEventListener('click', async () => { if (page > 1) { page -= 1; await loadUsers(); } });
   $('#users-next').addEventListener('click', async () => { if (hasNext) { page += 1; await loadUsers(); } });
   $('#invite-open').addEventListener('click', () => openDialog('user-invite-dialog'));
-  document.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => closeDialog(button.dataset.closeDialog)));
+  document.querySelectorAll('#user-edit-dialog [data-close-dialog], #user-invite-dialog [data-close-dialog]').forEach((button) => button.addEventListener('click', () => closeDialog(button.dataset.closeDialog)));
   $('#user-edit-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -215,18 +218,33 @@
     finally { submit.disabled = false; }
   });
 
-  (async () => {
+  document.querySelectorAll('[data-admin-tab]').forEach((button) => button.addEventListener('click', () => {
+    const target = button.dataset.adminTab;
+    document.querySelectorAll('[data-admin-tab]').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-admin-section]').forEach((section) => {
+      section.classList.toggle('is-active', section.dataset.adminSection === target);
+    });
+  }));
+
+  const ready = (async () => {
     try {
       client = await window.IQZodiacSupabase.ready;
       const { data, error } = await client.auth.getSession();
-      if (error || !data.session) { showFailure('سجّل الدخول بحساب مالك الموقع أولًا.', true); return; }
+      if (error || !data.session) { showFailure('سجّل الدخول بحساب مالك الموقع أولًا.', true); return false; }
       await api({ action: 'list', page: 1, per_page: perPage });
       loading.hidden = true;
       content.hidden = false;
       content.style.display = 'block';
       await loadUsers();
+      return true;
     } catch (error) {
       showFailure(error.message || 'تعذر فتح لوحة إدارة المستخدمين.');
+      return false;
     }
   })();
+  window.IQZodiacAdmin = Object.freeze({ api, notify, ready, get client() { return client; } });
 })();

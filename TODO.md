@@ -91,3 +91,13 @@
 - [x] اختبر syntax ومراجعة الكود محليًا فقط، ولا تطبق migration أو تنشر Edge Function أو تدفع إلى GitHub ضمن هذه المرحلة؛ اذكر أي خطوة نشر/تحقق حي متبقية بوضوح.
 
 > Status (2026-11-28): Replaced the existing admin page locally with the Arabic users module and added the owner-checked `admin-users` Edge Function source plus a dedicated password-recovery page. Local JavaScript/TypeScript syntax, HTML/route JSON, browser-secret scan, HTTP static routes, and `git diff --check` pass. The Edge Function is not deployed, so account operations are not live; no invitation/reset email or production account write was performed. Existing local edits in `admin.js` and the permissions migration were inherited and not applied to Supabase.
+
+## Reels and Videos in Admin Control Center
+- [x] Add Reels and Videos tabs, private previews, publisher identity, dates, category/status and pagination.
+- [x] Add owner-only uploads using existing private buckets, server-derived ownership, file/type/size and rights checks, and cleanup if row creation fails.
+- [x] Add explicitly confirmed deletion with server-side storage-path lookup.
+- [x] Add written in-app warnings, moderation records and correct notification routing; no real warning sent.
+- [x] Reuse `video_categories`; add bilingual Reels categories and optional Reel association with restricted public reads and owner-checked writes.
+- [x] Extend `admin-users` with JWT/owner checks, limited responses and no-store behavior; extend notification schema and routing additively.
+- [x] Local JS/npm/TypeScript, HTML structure/duplicate-ID, browser-secret and `git diff --check` validations pass. Read-only checks confirm relevant foreign keys cascade and storage admin policies exist.
+- [ ] Apply migration, deploy Edge Function and verify live operation only as a separately authorized release step. No production writes, deployment or GitHub push occurred here.

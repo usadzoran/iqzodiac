@@ -116,9 +116,10 @@
       userId = auth?.user?.id;
       if (!userId) return;
       const update = async () => {
-        const { data, error } = await client.from('notifications').select('id,notification_type,actor_id,message_id,message,read_at,created_at,post_id,comment_id,reel_id,reel_comment_id').eq('recipient_id', userId).order('created_at', { ascending: false }).limit(30);
-        if (error) throw error;
-        notificationRows = data || [];
+        let result = await client.from('notifications').select('id,notification_type,actor_id,message_id,message,read_at,created_at,post_id,comment_id,reel_id,reel_comment_id,video_id,admin_media_warning_id').eq('recipient_id', userId).order('created_at', { ascending: false }).limit(30);
+        if (result.error) result = await client.from('notifications').select('id,notification_type,actor_id,message_id,message,read_at,created_at,post_id,comment_id,reel_id,reel_comment_id').eq('recipient_id', userId).order('created_at', { ascending: false }).limit(30);
+        if (result.error) throw result.error;
+        notificationRows = result.data || [];
         updateBadge();
         renderPopover();
       };

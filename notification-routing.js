@@ -11,6 +11,15 @@
       if (type === 'reel_comment' && uuid(row.reel_comment_id)) url.searchParams.set('comment', row.reel_comment_id);
       return url;
     }
+    if (type === 'admin_content_warning') {
+      if (uuid(row.reel_id)) {
+        url.pathname = new URL('./reel.html', document.baseURI).pathname;
+        url.searchParams.set('reel', row.reel_id);
+        return url;
+      }
+      if (uuid(row.video_id)) url.pathname = new URL('./videos.html', document.baseURI).pathname;
+      return url;
+    }
     if (type === 'post_comment' || type === 'comment_reply' || type === 'post_like') {
       if (!uuid(row.post_id)) return url;
       url.searchParams.set('post', row.post_id);
