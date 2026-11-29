@@ -78,6 +78,232 @@ Deno.serve(async (request: Request) => {
   };
 
   try {
+    const mediaKind = cleanText(body.media_type, 16);
+    const isMediaKind = mediaKind === "reel" || mediaKind === "video";
+    const mediaTable = (kind: string) => kind === "reel" ? "reels" : "videos";
+    const categoryTable = (kind: string) => kind === "reel" ? "reel_categories" : "video_categories";
+    const storageBucket = (kind: string) => kind === "reel" ? "iqzodiac-media" : "iqzodiac-video-library";
+    const mediaId = cleanText(body.media_id, 36);
+
+    if (action === "list_categories") {
+      if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
+      const { data: categories, error } = await admin.from(categoryTable(mediaKind))
+        .select("id,slug,name_en,name_ar,is_active,sort_order")
+        .order("sort_order", { ascending: true }).order("name_en", { ascending: true }).limit(100);
+      if (error) return reply(502, { error: "category_list_unavailable" }, origin);
+      return reply(200, { ok: true, categories: categories || [] }, origin);
+    }
+
+    if (action === "create_category") {
+      if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
+      const nameEn = cleanText(body.name_en, 80);
+      const nameAr = cleanText(body.name_ar, 80);
+      const sortOrder = Math.max(0, Math.min(10_000, Math.trunc(Number(body.sort_order) || 0)));
+      if (!nameEn || !nameAr) return reply(400, { error: "invalid_category" }, origin);
+      const slugBase = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "category";
+      const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
+      const { data, error } = await admin.from(categoryTable(mediaKind)).insert({
+        slug, name_en: nameEn, name_ar: nameAr, is_active: true, sort_order: sortOrder, created_by: actorId,
+      }).select("id,slug,name_en,name_ar,is_active,sort_order").single();
+      if (error || !data) return reply(502, { error: "category_create_failed" }, origin);
+      return reply(200, { ok: true, category: data }, origin);
+    }
+
+    if (action === "update_category") {
+      if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
+      const categoryId = cleanText(body.category_id, 36);
+      const nameEn = cleanText(body.name_en, 80);
+      const nameAr = cleanText(body.name_ar, 80);
+      const isActive = body.is_active === true;
+      const sortOrder = Math.max(0, Math.min(10_000, Math.trunc(Number(body.sort_order) || 0)));
+      if (!uuid.test(categoryId) || !nameEn || !nameAr) return reply(400, { error: "invalid_category" }, origin);
+      const { data, error } = await admin.from(categoryTable(mediaKind)).update({
+        name_en: nameEn, name_ar: nameAr, is_active: isActive, sort_order: sortOrder,
+      }).eq("id", categoryId).select("id").maybeSingle();
+      if (error) return reply(502, { error: "category_update_failed" }, origin);
+      if (!data) return reply(404, { error: "category_not_found" }, origin);
+      return reply(200, { ok: true }, origin);
+    }
+
+    if (action === "list_media") {
+      if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
+      const page = Math.max(1, Math.min(10_000, Math.trunc(Number(body.page) || 1)));
+      const perPage = Math.max(1, Math.min(50, Math.trunc(Number(body.per_page) || 20)));
+      const start = (page - 1) * perPage;
+      const columns = mediaKind === "reel"
+        ? "id,author_id,caption,media_path,media_mime,media_size_bytes,duration_seconds,category_id,created_at"
+        : "id,author_id,category_id,title,description,storage_path,media_mime,media_size_bytes,status,created_at";
+      const pathColumn = mediaKind === "reel" ? "media_path" : "storage_path";
+      const requestedCategory = cleanText(body.category_id, 36);
+      if (requestedCategory && !uuid.test(requestedCategory)) return reply(400, { error: "invalid_category" }, origin);
+      let mediaQuery = admin.from(mediaTable(mediaKind)).select(columns).order("created_at", { ascending: false });
+      if (requestedCategory) mediaQuery = mediaQuery.eq("category_id", requestedCategory);
+      const { data: rawItems, error } = await mediaQuery.range(start, start + perPage - 1);
+      if (error) return reply(502, { error: "media_list_unavailable" }, origin);
+      const items = (rawItems || []) as Array<Record<string, unknown>>;
+      const authorIds = [...new Set(items.map((item) => String(item.author_id || "")).filter(Boolean))];
+      const categoryIds = [...new Set(items.map((item) => String(item.category_id || "")).filter(Boolean))];
+      const [{ data: profiles, error: profileError }, { data: categories, error: categoryError }] = await Promise.all([
+        authorIds.length ? admin.from("profiles").select("user_id,display_name,handle").in("user_id", authorIds).limit(100)
+          : Promise.resolve({ data: [], error: null }),
+        categoryIds.length ? admin.from(categoryTable(mediaKind)).select("id,name_en,name_ar,is_active").in("id", categoryIds).limit(100)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (profileError || categoryError) return reply(502, { error: "media_metadata_unavailable" }, origin);
+      const profileRows = (profiles || []) as Array<Record<string, unknown>>;
+      const categoryRows = (categories || []) as Array<Record<string, unknown>>;
+      const profileById = new Map<string, Record<string, unknown>>(profileRows.map((profile) => [String(profile.user_id || ""), profile] as const));
+      const categoryById = new Map<string, Record<string, unknown>>(categoryRows.map((category) => [String(category.id || ""), category] as const));
+      const paths = items.map((item) => String(item[pathColumn] || "")).filter(Boolean);
+      const { data: signedItems, error: signedError } = paths.length
+        ? await admin.storage.from(storageBucket(mediaKind)).createSignedUrls(paths, 900)
+        : { data: [], error: null };
+      if (signedError) return reply(502, { error: "media_preview_unavailable" }, origin);
+      const signedRows = (signedItems || []) as Array<Record<string, string>>;
+      const signedByPath = new Map<string, string>(signedRows.map((item) => [item.path, item.signedUrl || ""] as const));
+      const safeItems = items.map((item) => {
+        const authorId = String(item.author_id || "");
+        const profile = profileById.get(authorId);
+        const categoryId = String(item.category_id || "");
+        const category = categoryById.get(categoryId);
+        const storagePath = String(item[pathColumn] || "");
+        return {
+          id: item.id,
+          publisher_id: authorId,
+          publisher_name: String(profile?.display_name || profile?.handle || "عضو في المجتمع"),
+          publisher_handle: String(profile?.handle || ""),
+          title: mediaKind === "reel" ? String(item.caption || "") : String(item.title || ""),
+          description: mediaKind === "reel" ? "" : String(item.description || ""),
+          media_mime: item.media_mime,
+          media_size_bytes: item.media_size_bytes,
+          duration_seconds: mediaKind === "reel" ? item.duration_seconds : null,
+          status: mediaKind === "reel" ? "published" : item.status,
+          category_id: item.category_id || null,
+          category_name_en: String(category?.name_en || ""),
+          category_name_ar: String(category?.name_ar || ""),
+          category_active: category?.is_active ?? null,
+          created_at: item.created_at,
+          preview_url: signedByPath.get(storagePath) || "",
+        };
+      });
+      return reply(200, { ok: true, items: safeItems, page, per_page: perPage, has_next: items.length === perPage }, origin);
+    }
+
+    if (action === "add_media") {
+      if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
+      const storagePath = cleanText(body.storage_path, 500);
+      const expectedPrefix = mediaKind === "reel" ? `${actorId}/reels/` : `${actorId}/uploads/`;
+      const mediaMime = cleanText(body.media_mime, 100).toLowerCase();
+      const mediaBytes = Math.trunc(Number(body.media_size_bytes));
+      const allowedTypes = mediaKind === "reel"
+        ? ["video/mp4", "video/webm", "video/quicktime"]
+        : ["video/mp4", "video/webm"];
+      if (!storagePath.startsWith(expectedPrefix) || storagePath.includes("..") || !/^[A-Za-z0-9._/-]+$/.test(storagePath)) {
+        return reply(400, { error: "invalid_storage_path" }, origin);
+      }
+      if (!allowedTypes.includes(mediaMime) || !Number.isFinite(mediaBytes) || mediaBytes < 1 || mediaBytes > 50 * 1024 * 1024) {
+        return reply(400, { error: "invalid_media_file" }, origin);
+      }
+      const categoryId = cleanText(body.category_id, 36);
+      if (categoryId) {
+        if (!uuid.test(categoryId)) return reply(400, { error: "invalid_category" }, origin);
+        const { data: category, error: categoryError } = await admin.from(categoryTable(mediaKind)).select("id")
+          .eq("id", categoryId).eq("is_active", true).maybeSingle();
+        if (categoryError) return reply(503, { error: "category_lookup_failed" }, origin);
+        if (!category) return reply(400, { error: "category_not_found" }, origin);
+      }
+      const base = {
+        author_id: actorId,
+        category_id: categoryId || null,
+        media_mime: mediaMime,
+        media_size_bytes: mediaBytes,
+      };
+      let insertRow: Record<string, unknown>;
+      if (mediaKind === "reel") {
+        const duration = Number(body.duration_seconds);
+        if (!Number.isFinite(duration) || duration <= 0 || duration > 360) return reply(400, { error: "invalid_reel_duration" }, origin);
+        insertRow = { ...base, caption: cleanText(body.caption, 280), media_path: storagePath, duration_seconds: Number(duration.toFixed(3)) };
+      } else {
+        const title = cleanText(body.title, 120);
+        if (!title || body.rights_confirmed !== true) return reply(400, { error: "video_rights_or_title_required" }, origin);
+        insertRow = {
+          ...base, title, description: cleanText(body.description, 2000), storage_path: storagePath,
+          rights_confirmed: true, rights_confirmed_at: new Date().toISOString(), status: "published",
+        };
+      }
+      const { data, error } = await admin.from(mediaTable(mediaKind)).insert(insertRow).select("id").single();
+      if (error || !data) return reply(502, { error: "media_create_failed" }, origin);
+      return reply(200, { ok: true, media_id: data.id }, origin);
+    }
+
+    if (action === "set_category") {
+      if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
+      const categoryId = body.category_id === null || body.category_id === "" ? null : cleanText(body.category_id, 36);
+      if (categoryId) {
+        if (!uuid.test(categoryId)) return reply(400, { error: "invalid_category" }, origin);
+        const { data: category, error: categoryError } = await admin.from(categoryTable(mediaKind)).select("id")
+          .eq("id", categoryId).maybeSingle();
+        if (categoryError) return reply(503, { error: "category_lookup_failed" }, origin);
+        if (!category) return reply(404, { error: "category_not_found" }, origin);
+      }
+      const { data, error } = await admin.from(mediaTable(mediaKind)).update({ category_id: categoryId })
+        .eq("id", mediaId).select("id").maybeSingle();
+      if (error) return reply(502, { error: "media_category_update_failed" }, origin);
+      if (!data) return reply(404, { error: "media_not_found" }, origin);
+      return reply(200, { ok: true }, origin);
+    }
+
+    if (action === "delete_media") {
+      if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
+      const pathColumn = mediaKind === "reel" ? "media_path" : "storage_path";
+      const { data: target, error: targetError } = await admin.from(mediaTable(mediaKind)).select(`id,${pathColumn}`)
+        .eq("id", mediaId).maybeSingle();
+      if (targetError) return reply(502, { error: "media_lookup_failed" }, origin);
+      if (!target) return reply(404, { error: "media_not_found" }, origin);
+      const storagePath = String(target[pathColumn] || "");
+      const { data: deleted, error: deleteError } = await admin.from(mediaTable(mediaKind)).delete()
+        .eq("id", mediaId).select("id").maybeSingle();
+      if (deleteError) return reply(502, { error: "media_delete_failed" }, origin);
+      if (!deleted) return reply(404, { error: "media_not_found" }, origin);
+      const { error: storageError } = storagePath
+        ? await admin.storage.from(storageBucket(mediaKind)).remove([storagePath])
+        : { error: null };
+      if (storageError) console.error("admin_media_storage_cleanup_failed", mediaKind, storageError.message || "unknown");
+      return reply(200, { ok: true, deleted: true, storage_cleanup_pending: Boolean(storageError) }, origin);
+    }
+
+    if (action === "warn_media") {
+      if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
+      const message = cleanText(body.message, 450);
+      if (!message) return reply(400, { error: "warning_message_required" }, origin);
+      const labelColumn = mediaKind === "reel" ? "caption" : "title";
+      const { data: target, error: targetError } = await admin.from(mediaTable(mediaKind))
+        .select(`id,author_id,${labelColumn}`).eq("id", mediaId).maybeSingle();
+      if (targetError) return reply(502, { error: "media_lookup_failed" }, origin);
+      if (!target) return reply(404, { error: "media_not_found" }, origin);
+      const recipientId = String(target.author_id || "");
+      if (!uuid.test(recipientId) || recipientId === actorId) return reply(400, { error: "self_warning_not_supported" }, origin);
+      const mediaLabel = cleanText(target[labelColumn] || (mediaKind === "reel" ? "Reel" : "Video"), 180) || (mediaKind === "reel" ? "Reel" : "Video");
+      const { data: warning, error: warningError } = await admin.from("admin_media_warnings").insert({
+        media_type: mediaKind, media_id: mediaId, media_label: mediaLabel,
+        recipient_id: recipientId, actor_id: actorId, message,
+      }).select("id").single();
+      if (warningError || !warning) return reply(502, { error: "warning_save_failed" }, origin);
+      const notification = {
+        recipient_id: recipientId, actor_id: actorId, notification_type: "admin_content_warning",
+        reel_id: mediaKind === "reel" ? mediaId : null,
+        video_id: mediaKind === "video" ? mediaId : null,
+        admin_media_warning_id: warning.id,
+        message: `تنبيه من إدارة IQZodiac بخصوص ${mediaKind === "reel" ? "Reel" : "الفيديو"} «${mediaLabel}»: ${message}`.slice(0, 500),
+      };
+      const { error: notificationError } = await admin.from("notifications").insert(notification);
+      if (notificationError) {
+        await admin.from("admin_media_warnings").delete().eq("id", warning.id);
+        return reply(502, { error: "warning_notification_failed" }, origin);
+      }
+      return reply(200, { ok: true, warning_id: warning.id, notification_sent: true }, origin);
+    }
+
     if (action === "list") {
       const page = Math.max(1, Math.min(10_000, Math.trunc(Number(body.page) || 1)));
       const perPage = Math.max(1, Math.min(100, Math.trunc(Number(body.per_page) || 50)));

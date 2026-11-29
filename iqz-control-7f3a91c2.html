@@ -5,25 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex,nofollow,noarchive" />
   <meta name="description" content="لوحة إدارة IQZodiac الخاصة." />
-  <title>إدارة IQZodiac — المستخدمون</title>
+  <title>إدارة IQZodiac — المستخدمون والمحتوى</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=admin-users-20261128" />
   <link rel="stylesheet" href="./admin.css?v=admin-users-20261128" />
-  <link rel="stylesheet" href="./admin-users.css?v=admin-users-20261128" />
+  <link rel="stylesheet" href="./admin-users.css?v=admin-media-20261129" />
 </head>
 <body class="admin-page admin-users-page">
   <div class="aurora aurora-one" aria-hidden="true"></div><div class="aurora aurora-two" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
   <main class="admin-shell">
     <header class="admin-header admin-users-header">
-      <div><p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> IQZODIAC · مركز الإدارة</p><h1>إدارة <span>المستخدمين</span></h1><p class="admin-header-note">إدارة حسابات الموقع وملفاتها الشخصية — وصول خاص بمالك الموقع.</p></div>
+      <div><p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> IQZODIAC · مركز الإدارة</p><h1>إدارة <span>الموقع</span></h1><p class="admin-header-note">إدارة حسابات الموقع ووسائط المجتمع — وصول خاص بمالك الموقع.</p></div>
       <a class="back-link" href="./home.html">العودة إلى الموقع ↗</a>
     </header>
     <section id="admin-loading" class="admin-card" role="status"><p class="loading-pulse">جارٍ التحقق من صلاحية المالك…</p></section>
     <section id="admin-error" class="admin-card admin-users-error" role="alert" hidden></section>
     <section id="admin-content" hidden>
+      <nav class="admin-nav" aria-label="وحدات الإدارة">
+        <button class="admin-tab is-active" type="button" data-admin-tab="users" aria-selected="true">المستخدمون</button>
+        <button class="admin-tab" type="button" data-admin-tab="reels" aria-selected="false">Reels</button>
+        <button class="admin-tab" type="button" data-admin-tab="videos" aria-selected="false">Videos</button>
+      </nav>
+      <section class="admin-section is-active" data-admin-section="users">
       <div class="admin-users-toolbar-card admin-card">
         <div class="admin-users-summary"><div><p class="card-kicker">الوحدة الحالية</p><h2>المستخدمون</h2><p class="muted">تظهر بيانات الحساب والملف الشخصي المعروفة. كلمة المرور لا يمكن استرجاعها أو عرضها.</p></div><div class="admin-users-actions"><button id="refresh-users" class="admin-button" type="button">تحديث القائمة</button><button id="invite-open" class="admin-button admin-button-primary" type="button">دعوة مستخدم جديد</button></div></div>
         <div class="admin-users-search-row"><label class="admin-users-search-label" for="user-search">بحث داخل الصفحة الحالية</label><div class="admin-toolbar admin-users-search"><input id="user-search" class="admin-input" type="search" autocomplete="off" placeholder="البريد، الاسم، اسم المستخدم أو الهاتف" /><button id="user-search-button" class="admin-button" type="button">بحث</button></div></div>
@@ -32,6 +38,29 @@
         <nav class="admin-users-pagination" aria-label="صفحات المستخدمين"><button id="users-prev" class="admin-button" type="button" disabled>السابق</button><span id="users-page-number" class="muted">الصفحة 1</span><button id="users-next" class="admin-button" type="button" disabled>التالي</button></nav>
       </div>
       <p class="admin-users-privacy-note">البيانات الشخصية الظاهرة هنا متاحة لمالك الموقع عبر تحقق خادمي. لا تشارك لقطات هذه الصفحة أو تصدّر معلومات المستخدمين دون حاجة.</p>
+      </section>
+      <section class="admin-section" data-admin-section="reels" aria-labelledby="admin-reels-title">
+        <div class="admin-card admin-media-panel">
+          <div class="admin-section-heading"><div><p class="card-kicker">مكتبة المجتمع</p><h2 id="admin-reels-title">إدارة Reels</h2><p>كل المقاطع المنشورة مع اسم الناشر، التصنيف ومعاينة خاصة مؤقتة.</p></div><div class="admin-users-actions"><button id="refresh-reels" class="admin-button" type="button">تحديث</button><button id="add-reel-open" class="admin-button admin-button-primary" type="button">إضافة Reel</button></div></div>
+          <div class="admin-toolbar"><input id="reel-search" class="admin-input" type="search" placeholder="بحث في الوصف والناشر" aria-label="بحث Reels" /><select id="reel-filter-category" class="admin-select" aria-label="تصفية Reels حسب التصنيف"><option value="">كل التصنيفات</option></select></div>
+          <p id="reels-status" class="admin-status" role="status" aria-live="polite">جارٍ تحميل Reels…</p><div id="reels-table"></div>
+          <nav class="admin-users-pagination" aria-label="صفحات Reels"><button id="reels-prev" class="admin-button" type="button" disabled>السابق</button><span id="reels-page-number" class="muted">الصفحة 1</span><button id="reels-next" class="admin-button" type="button" disabled>التالي</button></nav>
+        </div>
+        <div class="admin-card admin-media-categories"><div class="admin-section-heading"><div><p class="card-kicker">التصنيفات</p><h2>تصنيفات Reels</h2><p>أنشئ أسماء عربية وإنجليزية، ثم فعّل التصنيف أو أخفه دون حذف المحتوى المرتبط.</p></div></div>
+          <form id="reel-category-form" class="admin-category-form"><label>الاسم بالعربية<input name="name_ar" maxlength="80" required /></label><label>الاسم بالإنجليزية<input name="name_en" maxlength="80" required /></label><label>الترتيب<input name="sort_order" type="number" min="0" max="10000" value="500" /></label><button class="admin-button admin-button-primary" type="submit">إضافة تصنيف</button></form><div id="reel-category-list"></div>
+        </div>
+      </section>
+      <section class="admin-section" data-admin-section="videos" aria-labelledby="admin-videos-title">
+        <div class="admin-card admin-media-panel">
+          <div class="admin-section-heading"><div><p class="card-kicker">مكتبة المجتمع</p><h2 id="admin-videos-title">إدارة Videos</h2><p>كل الفيديوهات وحالاتها، مع اسم الناشر والتصنيف ومعاينة خاصة مؤقتة.</p></div><div class="admin-users-actions"><button id="refresh-videos-admin" class="admin-button" type="button">تحديث</button><button id="add-video-open" class="admin-button admin-button-primary" type="button">إضافة فيديو</button></div></div>
+          <div class="admin-toolbar"><input id="video-search-admin" class="admin-input" type="search" placeholder="بحث في العنوان والناشر" aria-label="بحث Videos" /><select id="video-filter-category-admin" class="admin-select" aria-label="تصفية Videos حسب التصنيف"><option value="">كل التصنيفات</option></select></div>
+          <p id="videos-admin-status" class="admin-status" role="status" aria-live="polite">جارٍ تحميل الفيديوهات…</p><div id="videos-admin-table"></div>
+          <nav class="admin-users-pagination" aria-label="صفحات Videos"><button id="videos-admin-prev" class="admin-button" type="button" disabled>السابق</button><span id="videos-admin-page-number" class="muted">الصفحة 1</span><button id="videos-admin-next" class="admin-button" type="button" disabled>التالي</button></nav>
+        </div>
+        <div class="admin-card admin-media-categories"><div class="admin-section-heading"><div><p class="card-kicker">التصنيفات</p><h2>تصنيفات Videos</h2><p>إدارة التصنيفات المستخدمة في مكتبة الفيديوهات العامة.</p></div></div>
+          <form id="video-category-form" class="admin-category-form"><label>الاسم بالعربية<input name="name_ar" maxlength="80" required /></label><label>الاسم بالإنجليزية<input name="name_en" maxlength="80" required /></label><label>الترتيب<input name="sort_order" type="number" min="0" max="10000" value="500" /></label><button class="admin-button admin-button-primary" type="submit">إضافة تصنيف</button></form><div id="video-category-list"></div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -40,7 +69,10 @@
     <label>البريد الإلكتروني<input id="edit-email" name="email" type="email" maxlength="254" autocomplete="off" /></label><label>الاسم الأول<input name="first_name" maxlength="80" /></label><label>اسم العائلة<input name="last_name" maxlength="80" /></label><label>الاسم الظاهر<input name="display_name" maxlength="80" required /></label><label>اسم المستخدم<input name="handle" maxlength="24" required /></label><label>العمر<input name="age" type="number" min="18" max="120" /></label><label>الهاتف<input name="phone" type="tel" maxlength="40" /></label><label>اللغة<select name="preferred_language"><option value="en">English</option><option value="ar">العربية</option></select></label><label>البلد<input name="country" maxlength="100" /></label><label>المدينة<input name="city" maxlength="100" /></label><label>بلد الميلاد<input name="birth_country" maxlength="100" /></label><label>مدينة الميلاد<input name="birth_city" maxlength="100" /></label><label>بلد الإقامة<input name="residence_country" maxlength="100" /></label><label>مدينة الإقامة<input name="residence_city" maxlength="100" /></label>
   </div><p class="muted">قد يتطلب تغيير البريد تأكيدًا جديدًا من المستخدم. إعدادات الخصوصية معروضة في التفاصيل ولا تُغيّر من هذا النموذج.</p><div id="edit-status" class="admin-status" aria-live="polite"></div><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="user-edit-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">حفظ التغييرات</button></div></form></dialog>
   <dialog id="user-invite-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="user-invite-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إنشاء حساب عبر دعوة</p><h2>دعوة مستخدم</h2></div><button class="admin-button" type="button" data-close-dialog="user-invite-dialog">إغلاق</button></div><p class="muted">سيُرسل Supabase رسالة دعوة إلى البريد. لا تنشئ كلمة مرور للمستخدم ولا تطلبها منه.</p><label>البريد الإلكتروني<input id="invite-email" name="email" type="email" required maxlength="254" autocomplete="off" /></label><label>الاسم الأول (اختياري)<input name="first_name" maxlength="80" /></label><label>اسم العائلة (اختياري)<input name="last_name" maxlength="80" /></label><div id="invite-status" class="admin-status" aria-live="polite"></div><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="user-invite-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">إرسال الدعوة</button></div></form></dialog>
+  <dialog id="reel-add-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="reel-add-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إضافة إلى المكتبة</p><h2>إضافة Reel</h2></div><button class="admin-button" type="button" data-close-dialog="reel-add-dialog">إغلاق</button></div><label>ملف الفيديو<input id="admin-reel-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" required /></label><label>الوصف<textarea id="admin-reel-caption" maxlength="280" rows="3"></textarea></label><label>التصنيف<select id="admin-reel-category" class="admin-select"><option value="">دون تصنيف</option></select></label><p class="muted">الحد الأقصى 50 ميغابايت و6 دقائق. يرفع الفيديو إلى المخزن الخاص.</p><p id="reel-add-status" class="admin-status" role="status" aria-live="polite"></p><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="reel-add-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">رفع Reel</button></div></form></dialog>
+  <dialog id="video-add-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="video-add-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إضافة إلى المكتبة</p><h2>إضافة فيديو</h2></div><button class="admin-button" type="button" data-close-dialog="video-add-dialog">إغلاق</button></div><label>العنوان<input id="admin-video-title" maxlength="120" required /></label><label>الوصف<textarea id="admin-video-description" maxlength="2000" rows="3"></textarea></label><label>التصنيف<select id="admin-video-category" class="admin-select"><option value="">دون تصنيف</option></select></label><label>ملف الفيديو<input id="admin-video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" required /></label><label class="admin-check"><input id="admin-video-rights" type="checkbox" required /> أملك هذا الفيديو أو لدي إذن بنشره للعامة.</label><p class="muted">MP4 أو WebM، حتى 50 ميغابايت.</p><p id="video-add-status" class="admin-status" role="status" aria-live="polite"></p><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="video-add-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">رفع فيديو</button></div></form></dialog>
+  <dialog id="media-warning-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="media-warning-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إشعار خاص للناشر</p><h2>إرسال إنذار</h2></div><button class="admin-button" type="button" data-close-dialog="media-warning-dialog">إغلاق</button></div><input id="warning-media-type" type="hidden" /><input id="warning-media-id" type="hidden" /><p id="warning-target-label" class="muted"></p><label>رسالة الإنذار<textarea id="warning-message" maxlength="450" rows="5" required></textarea></label><p class="muted">ستصل الرسالة إلى صندوق إشعارات الناشر داخل الموقع.</p><p id="warning-status" class="admin-status" role="status" aria-live="polite"></p><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="media-warning-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">إرسال الإنذار</button></div></form></dialog>
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js?v=admin-users-20261128"></script><script src="./admin-users.js?v=admin-users-20261128"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js?v=admin-media-20261129"></script><script src="./admin-users.js?v=admin-media-20261129"></script><script src="./admin-media.js?v=admin-media-20261129"></script>
 </body>
 </html>
