@@ -101,3 +101,16 @@
 - [x] Extend `admin-users` with JWT/owner checks, limited responses and no-store behavior; extend notification schema and routing additively.
 - [x] Local JS/npm/TypeScript, HTML structure/duplicate-ID, browser-secret and `git diff --check` validations pass. Read-only checks confirm relevant foreign keys cascade and storage admin policies exist.
 - [ ] Apply migration, deploy Edge Function and verify live operation only as a separately authorized release step. No production writes, deployment or GitHub push occurred here.
+
+
+## مركز الأخبار
+- [x] أضف صفحة أخبار عامة متاحة من Discover، تعرض الأخبار المنشورة من قاعدة البيانات فقط، مع بحث وتصنيف واختيار ترتيب «الأحدث» أو «الأكثر شعبية»، وتعمل بالعربية RTL وعلى الهاتف.
+- [x] أضف إلى لوحة المالك تبويب أخبار يعرض المحتوى ويسمح بتحريره ونشره/إخفائه؛ يدعم الخبر النص اليدوي ومعاينة مستوردة من رابط HTTPS أو JSON API عام مع مراجعة المحتوى قبل الحفظ.
+- [x] اسمح بإنشاء/تعديل أسماء التصنيفات العربية والإنجليزية وترتيبها وتفعيلها/إخفائها، وربط كل خبر بتصنيف اختياري؛ إخفاء التصنيف لا يحذف محتواه.
+- [x] تحقّق وظيفة الاستيراد من HTTPS والتحويلات وتحظر مضيفات محلية/خاصة، وتفرض مهلة وحدًا للحجم وتنظف HTML إلى نص. لا تخزن مفاتيح API في قاعدة البيانات أو الواجهة؛ يدعم الاستيراد API عامًّا لا يحتاج اعتمادًا سريًا.
+- [x] أضف تسجيل مشاهدة فريدة لكل حساب عبر RPC محمية وترتيب الشعبية حسب المشاهدات الفريدة ثم تاريخ النشر؛ لا تكتب سجلات أثناء عرض القائمة.
+- [x] أبقِ `discover_news_sources` و`discover_news_articles` وتغذية Daily/Discover القديمة دون تعديل، وأنشئ مخططًا إضافيًا للأخبار المحررة.
+- [x] تحقّق كتابات الإدارة داخل Edge Function من JWT ودور `owner`؛ تتيح RLS للزوار قراءة الأخبار المنشورة والتصنيفات النشطة فقط، وتبقى سجلات المشاهدة وRPC محصورة بالمستخدمين المسجلين.
+- [x] شغّل الفحوص المحلية، ثم طبّق ترحيل الأخبار الأساسي وقراءة الزوار وانشر الوظيفة إلى Supabase. ارفع التغييرات إلى فرع GitHub وافتح طلب دمج للمراجعة؛ لا تدمج الفرع إلى `main`.
+
+> حالة مركز الأخبار (2026-11-30): طُبّق الترحيلان على مشروع Supabase Zodiaque، ونُشرت `admin-news` مع تحقق JWT. تحققت قراءة `anon` وسياسات RLS، ولم تُنشأ أي مقالات أو تصنيفات إنتاجية للاختبار. اجتاز `npm run check` وفحص وظيفة TypeScript وHTML والتبويبات و`git diff --check`. ترتيب الشعبية يعرض الأعلى مشاهدة ضمن أفضل 100 نتيجة مطابقة، وتُسجّل المشاهدات الفريدة للحسابات المسجلة فقط.

@@ -28,6 +28,7 @@
         <button class="admin-tab is-active" type="button" data-admin-tab="users" aria-selected="true">المستخدمون</button>
         <button class="admin-tab" type="button" data-admin-tab="reels" aria-selected="false">Reels</button>
         <button class="admin-tab" type="button" data-admin-tab="videos" aria-selected="false">Videos</button>
+        <button class="admin-tab" type="button" data-admin-tab="news" aria-selected="false">الأخبار</button>
       </nav>
       <section class="admin-section is-active" data-admin-section="users">
       <div class="admin-users-toolbar-card admin-card">
@@ -61,6 +62,25 @@
           <form id="video-category-form" class="admin-category-form"><label>الاسم بالعربية<input name="name_ar" maxlength="80" required /></label><label>الاسم بالإنجليزية<input name="name_en" maxlength="80" required /></label><label>الترتيب<input name="sort_order" type="number" min="0" max="10000" value="500" /></label><button class="admin-button admin-button-primary" type="submit">إضافة تصنيف</button></form><div id="video-category-list"></div>
         </div>
       </section>
+      <section class="admin-section" data-admin-section="news" aria-labelledby="admin-news-title">
+        <div class="admin-card admin-media-panel"><div class="admin-section-heading"><div><p class="card-kicker">مركز التحرير</p><h2 id="admin-news-title">إدارة الأخبار</h2><p>أنشئ أخبارًا من نص أو استورد معاينة من رابط أو API، ثم راجعها وانشرها.</p></div><button id="refresh-news-admin" class="admin-button" type="button">تحديث</button></div>
+          <form id="news-admin-form" class="admin-users-dialog-form"><input id="news-admin-id" type="hidden"><div class="admin-users-form-grid">
+            <label>نوع الإدخال<select id="news-admin-source-type" class="admin-select"><option value="text">نص</option><option value="url">رابط صفحة</option><option value="api">JSON API</option></select></label>
+            <label>رابط المصدر/API (اختياري)<input id="news-admin-source-url" type="url" inputmode="url" placeholder="https://…" maxlength="2000"></label>
+            <label>العنوان<input id="news-admin-title" maxlength="240" required></label><label>اسم المصدر<input id="news-admin-source-name" maxlength="120"></label>
+            <label>ملخص<textarea id="news-admin-summary" maxlength="1200" rows="3"></textarea></label><label>رابط الصورة<input id="news-admin-image" type="url" maxlength="2000"></label>
+            <label>التصنيف<select id="news-admin-category" class="admin-select"><option value="">دون تصنيف</option></select></label>
+            <label class="admin-check"><input id="news-admin-published" type="checkbox" checked> نشر الخبر الآن</label>
+          </div>
+          <details><summary>تعيين أسماء الحقول في JSON API (اختياري)</summary><div class="admin-users-form-grid"><label>العنوان<input id="news-api-title-field" placeholder="title"></label><label>الملخص<input id="news-api-summary-field" placeholder="description"></label><label>المحتوى<input id="news-api-body-field" placeholder="content"></label><label>الصورة<input id="news-api-image-field" placeholder="image"></label></div></details>
+          <label>نص الخبر / المحتوى<textarea id="news-admin-body" maxlength="30000" rows="8"></textarea></label>
+          <div class="admin-users-actions"><button id="news-admin-import" class="admin-button" type="button">جلب معاينة</button><button class="admin-button admin-button-primary" type="submit">حفظ الخبر</button><button id="news-admin-reset" class="admin-button" type="button">خبر جديد</button></div>
+          </form><p id="news-admin-status" class="admin-status" role="status" aria-live="polite"></p><div id="news-admin-table"></div>
+        </div>
+        <div class="admin-card admin-media-categories"><div class="admin-section-heading"><div><p class="card-kicker">التصنيفات</p><h2>إدارة تصنيفات الأخبار</h2><p>أضف تصنيفًا أو عدّل اسميه وترتيبه وحالة ظهوره.</p></div></div>
+          <form id="news-admin-category-form" class="admin-category-form"><label>الاسم بالعربية<input name="name_ar" maxlength="80" required></label><label>الاسم بالإنجليزية<input name="name_en" maxlength="80" required></label><label>الترتيب<input name="sort_order" type="number" min="0" max="10000" value="500"></label><button class="admin-button admin-button-primary" type="submit">إضافة تصنيف</button></form><div id="news-admin-categories"></div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -73,6 +93,6 @@
   <dialog id="video-add-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="video-add-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إضافة إلى المكتبة</p><h2>إضافة فيديو</h2></div><button class="admin-button" type="button" data-close-dialog="video-add-dialog">إغلاق</button></div><label>العنوان<input id="admin-video-title" maxlength="120" required /></label><label>الوصف<textarea id="admin-video-description" maxlength="2000" rows="3"></textarea></label><label>التصنيف<select id="admin-video-category" class="admin-select"><option value="">دون تصنيف</option></select></label><label>ملف الفيديو<input id="admin-video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" required /></label><label class="admin-check"><input id="admin-video-rights" type="checkbox" required /> أملك هذا الفيديو أو لدي إذن بنشره للعامة.</label><p class="muted">MP4 أو WebM، حتى 50 ميغابايت.</p><p id="video-add-status" class="admin-status" role="status" aria-live="polite"></p><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="video-add-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">رفع فيديو</button></div></form></dialog>
   <dialog id="media-warning-dialog" class="admin-users-dialog admin-users-dialog-narrow"><form id="media-warning-form" class="admin-users-dialog-form"><div class="admin-section-heading"><div><p class="card-kicker">إشعار خاص للناشر</p><h2>إرسال إنذار</h2></div><button class="admin-button" type="button" data-close-dialog="media-warning-dialog">إغلاق</button></div><input id="warning-media-type" type="hidden" /><input id="warning-media-id" type="hidden" /><p id="warning-target-label" class="muted"></p><label>رسالة الإنذار<textarea id="warning-message" maxlength="450" rows="5" required></textarea></label><p class="muted">ستصل الرسالة إلى صندوق إشعارات الناشر داخل الموقع.</p><p id="warning-status" class="admin-status" role="status" aria-live="polite"></p><div class="admin-users-dialog-actions"><button class="admin-button" type="button" data-close-dialog="media-warning-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">إرسال الإنذار</button></div></form></dialog>
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js?v=admin-media-20261129"></script><script src="./admin-users.js?v=admin-media-20261129"></script><script src="./admin-media.js?v=admin-media-20261129"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js?v=admin-news-20261130"></script><script src="./admin-users.js?v=admin-news-20261130"></script><script src="./admin-media.js?v=admin-media-20261129"></script><script src="./admin-news.js?v=admin-news-20261130"></script>
 </body>
 </html>
