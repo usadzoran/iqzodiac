@@ -40,15 +40,16 @@ const setupProfileTabs = () => {
   const panelFor = (id) => { const panel = document.createElement('section'); panel.id = `profile-panel-${id}`; panel.className = `profile-tab-panel${id === 'overview' ? ' is-active' : ''}`; panel.dataset.profilePanel = id; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', `profile-tab-${id}`); panel.hidden = id !== 'overview'; panels.append(panel); return panel; };
   const panel = Object.fromEntries(tabs.map(([id]) => [id, panelFor(id)]));
 
-  panel.overview.append(body3dCard, profileGrid);
+  panel.overview.append(body3dCard);
   panel.gallery.append(galleryCard);
   panel.reels.append(reelLinkCard, reelCollectionsCard);
   panel.community.append(communityCard);
   panel.notifications.append(notificationsCard);
   panel.privacy.append(document.querySelector('#private-info'), document.querySelector('#gallery-privacy-settings'));
   panel.gifts.append(giftCatalog);
-  panel.account.append(compatibilityCard, walletCard, actions);
+  panel.account.append(identityCard, compatibilityCard, walletCard, actions);
   if (socialGrid) socialGrid.remove();
+  profileGrid.remove();
 
   const activate = (id, updateHash = true) => {
     const valid = panel[id] ? id : 'overview';
