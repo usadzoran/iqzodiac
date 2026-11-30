@@ -113,13 +113,20 @@
     const requestId = readerRequestId;
     readerTrigger = trigger;
     readerTitle.textContent = item.title;
-    readerSource.textContent = `${item.source} · ${item.publishedLabel}`;
+    readerSource.textContent = [item.categoryLabel, item.source, item.publishedLabel].filter(Boolean).join(' · ');
     readerDescription.textContent = item.description || 'No summary is available for this story.';
     if (item.imageUrl) { readerImage.src = item.imageUrl; readerImage.alt = item.title; readerImage.hidden = false; } else readerImage.hidden = true;
     reader.hidden = false;
     document.body.classList.add('news-reader-open');
     document.querySelector('#news-reader-close')?.focus();
-    loadFullArticle(item, requestId);
+    if (item.managed) {
+      const paragraphs = String(item.body || item.description || '').split(/\n{2,}/).map((text) => text.trim()).filter(Boolean).map((text) => {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        return paragraph;
+      });
+      readerBody.replaceChildren(...paragraphs);
+    } else loadFullArticle(item, requestId);
   };
   const closeReader = () => { readerRequestId += 1; reader.hidden = true; document.body.classList.remove('news-reader-open'); readerTrigger?.focus?.(); readerTrigger = null; };
   const renderNews = (items = latestNews) => {
@@ -128,7 +135,7 @@
     const visibleItems = category === 'all' ? items : items.filter((item) => item.category === category);
     document.querySelector('#news-count').textContent = `${visibleItems.length} fresh`;
     newsList.replaceChildren();
-    if (!visibleItems.length) { newsList.innerHTML = '<p class="error-copy">No fresh stories are available right now. Try refreshing later.</p>'; return; }
+    if (!visibleItems.length) { newsList.innerHTML = '<p class="error-copy">No published news is available for this selection yet. Add and publish news from the owner dashboard.</p>'; return; }
     visibleItems.forEach((item) => {
       const article = document.createElement('article');
       article.className = 'news-item daily-news-item';
@@ -136,7 +143,7 @@
       article.setAttribute('role', 'button');
       article.setAttribute('aria-label', `${item.title}. ${item.description || ''}`);
       const image = item.imageUrl ? `<img src="${escapeHTML(item.imageUrl)}" alt="" loading="lazy" />` : '<span class="news-image-fallback" aria-hidden="true">✦</span>';
-      article.innerHTML = `<div class="daily-news-image">${image}</div><div class="daily-news-copy"><small>${escapeHTML(item.source)} · ${escapeHTML(item.publishedLabel)}</small><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description)}</p><span class="daily-news-read">Read inside IQZodiac ↗</span></div>`;
+      article.innerHTML = `<div class="daily-news-image">${image}</div><div class="daily-news-copy"><small>${escapeHTML([item.categoryLabel, item.source, item.publishedLabel].filter(Boolean).join(' · '))}</small><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description)}</p><span class="daily-news-read">Read inside IQZodiac ↗</span></div>`;
       article.querySelector('.daily-news-image img')?.addEventListener('error', (event) => {
         const fallback = document.createElement('span');
         fallback.className = 'news-image-fallback';
@@ -147,6 +154,37 @@
       article.addEventListener('click', () => openReader(item, article));
       article.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openReader(item, article); } });
       newsList.append(article);
+    });
+  };
+  const loadManagedNews = async () => {
+    const client = await window.IQZodiacSupabase.ready;
+    const [{ data: categories, error: categoryError }, { data: articles, error: articleError }] = await Promise.all([
+      client.from('news_categories').select('id,name_en,name_ar,sort_order').eq('is_active', true).order('sort_order').limit(100),
+      client.from('news_articles').select('id,category_id,title,summary,body,source_url,source_name,image_url,published_at').eq('is_published', true).lte('published_at', new Date().toISOString()).order('published_at', { ascending: false, nullsFirst: false }).limit(36),
+    ]);
+    if (categoryError) throw categoryError;
+    if (articleError) throw articleError;
+    const language = String(window.IQZodiacLanguage?.locale || navigator.language || 'en').split('-')[0];
+    const categoryById = new Map((categories || []).map((item) => [item.id, item]));
+    categorySelect.innerHTML = '<option value="all">World &amp; trends</option>' + (categories || []).map((item) => {
+      const label = language === 'ar' ? item.name_ar : item.name_en;
+      return `<option value="${escapeHTML(item.id)}">${escapeHTML(label || item.name_en || item.name_ar)}</option>`;
+    }).join('');
+    return (articles || []).map((item) => {
+      const category = categoryById.get(item.category_id);
+      const categoryLabel = category ? (language === 'ar' ? category.name_ar : category.name_en) : '';
+      return {
+        title: item.title,
+        description: item.summary || '',
+        body: item.body || '',
+        link: item.source_url || '',
+        imageUrl: /^https:\/\//i.test(item.image_url || '') ? item.image_url : null,
+        source: item.source_name || 'IQZodiac News',
+        category: item.category_id || 'all',
+        categoryLabel: categoryLabel || '',
+        publishedLabel: item.published_at ? new Intl.DateTimeFormat(window.IQZodiacLanguage?.locale || undefined, { dateStyle: 'medium' }).format(new Date(item.published_at)) : '',
+        managed: true,
+      };
     });
   };
   const loadStoredNews = async () => {
@@ -222,9 +260,9 @@
   const loadDaily = async (quiet = false) => {
     if (!quiet) { weatherContent.innerHTML = '<div class="loading-pulse">Reading the sky…</div>'; newsList.innerHTML = '<div class="loading-pulse">Gathering today’s stories…</div>'; }
     const weatherPromise = loadWeather();
-    const newsPromise = loadFreshNews().catch((error) => { console.warn('Fresh Daily news is unavailable; using saved stories.', error); return loadFallbackNews(); });
+    const newsPromise = loadManagedNews();
     try { const payload = await weatherPromise; renderWeather(payload.weather); document.querySelector('#daily-date').textContent = new Intl.DateTimeFormat(window.IQZodiacLanguage?.locale || undefined, { weekday:'long', month:'long', day:'numeric' }).format(new Date(`${payload.day}T12:00:00`)); } catch (error) { console.warn('Live weather could not be loaded.', error); weatherContent.innerHTML = `<p class="error-copy">${error?.message === 'city_not_found' ? 'We couldn’t find that city. Check the spelling and try again.' : 'Weather is temporarily unavailable. Check your connection and refresh.'}</p>`; }
-    try { const storedNews = await newsPromise; renderNews(storedNews); sourceNote.textContent = 'News is synchronized with the IQZodiac database.'; if (!quiet) showToast('Today’s news is ready.'); } catch { newsList.innerHTML = '<p class="error-copy">News is temporarily unavailable. Try refreshing in a moment.</p>'; sourceNote.textContent = 'News could not be synchronized right now.'; }
+    try { const storedNews = await newsPromise; renderNews(storedNews); sourceNote.textContent = 'News and categories are synchronized with the owner-managed News Center.'; if (!quiet) showToast('Today’s news is ready.'); } catch (error) { console.warn('Owner-managed Daily news could not be loaded.', error); newsList.innerHTML = '<p class="error-copy">News is temporarily unavailable. Try refreshing in a moment.</p>'; sourceNote.textContent = 'News could not be synchronized right now.'; }
   };
   document.querySelector('#refresh-daily').addEventListener('click', () => loadDaily());
   document.querySelector('#weather-location-form')?.addEventListener('submit', (event) => { event.preventDefault(); const city = cityInput.value.trim().slice(0, 80); if (!city) return; localStorage.setItem('iqzodiac-daily-city', city); loadDaily(); });
