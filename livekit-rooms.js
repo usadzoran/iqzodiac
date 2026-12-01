@@ -33,6 +33,13 @@
     if (admittedMembership?.roomId === roomId) admittedMembership = null;
     return true;
   };
+  const endAudioRoom = async (client, roomId) => {
+    if (!client || !roomId) return false;
+    const { data, error } = await client.rpc('iqzodiac_end_audio_room', { p_room_id: roomId });
+    if (error || data !== true) throw error || new Error('audio_room_end_not_authorized');
+    if (admittedMembership?.roomId === roomId) admittedMembership = null;
+    return true;
+  };
   const setSeatCount = () => {
     if (!modal) return;
     const occupied = modal.querySelectorAll('[data-livekit-seat][data-identity]').length;
@@ -52,9 +59,9 @@
     const seats = Array.from({ length: MAX_SEATS }, (_, index) => `<article class="livekit-seat is-empty" data-livekit-seat data-seat-index="${index}" role="listitem" aria-label="مقعد فارغ"><div class="livekit-seat-avatar" aria-hidden="true">＋</div><div class="livekit-seat-copy"><strong data-seat-name>مقعد متاح</strong><small data-seat-role>بانتظار مشارك</small></div><div class="livekit-seat-media" data-seat-media></div></article>`).join('');
     modal.innerHTML = `<div class="livekit-panel"><header class="livekit-header"><div><p class="rooms-kicker">غرفة صوتية مباشرة</p><h2 id="livekit-modal-title">الغرفة الصوتية</h2><p class="livekit-seat-count" data-livekit-seat-count>0/${MAX_SEATS} مشاركين</p></div><button type="button" class="livekit-close" data-livekit-close aria-label="إغلاق">×</button></header><div class="livekit-stage" data-livekit-stage role="list" aria-label="مقاعد المشاركين">${seats}</div><p class="livekit-overflow" data-livekit-overflow hidden></p><div class="livekit-audio-sink" data-livekit-audio-sink aria-label="مسارات صوت المشاركين الإضافيين"></div><p class="livekit-status" data-livekit-status role="status" aria-live="polite"></p><div class="livekit-controls" role="group" aria-label="عناصر التحكم بالغرفة"><button type="button" data-livekit-mic>تشغيل الميكروفون</button><button type="button" data-livekit-hand aria-pressed="false">رفع اليد</button><button type="button" data-livekit-camera hidden>تشغيل الكاميرا</button><button type="button" class="danger" data-livekit-leave>مغادرة الغرفة</button></div></div>`;
     document.body.append(modal);
-    modal.querySelector('[data-livekit-close]').addEventListener('click', () => { void close(false); });
-    modal.querySelector('[data-livekit-leave]').addEventListener('click', () => { void close(true); });
-    modal.addEventListener('click', (event) => { if (event.target === modal) void close(false); });
+    modal.querySelector('[data-livekit-close]').addEventListener('click', () => { void close(false, activeType === 'audio' && tokenAllowsPublish); });
+    modal.querySelector('[data-livekit-leave]').addEventListener('click', () => { void close(true, activeType === 'audio' && tokenAllowsPublish); });
+    modal.addEventListener('click', (event) => { if (event.target === modal) void close(false, activeType === 'audio' && tokenAllowsPublish); });
     modal.querySelector('[data-livekit-mic]').addEventListener('click', async () => {
       if (!room || !room.localParticipant || moderationMuted) return;
       const button = modal.querySelector('[data-livekit-mic]');
@@ -119,10 +126,11 @@
     });
     setSeatCount();
   };
-  const teardown = async (hideModal, restoreFocus, leaveMembership = false) => {
+  const teardown = async (hideModal, restoreFocus, leaveMembership = false, endAudio = false) => {
     const roomId = activeRoomId;
     const endedType = activeType;
-    const shouldLeave = leaveMembership && audioMembershipJoined && activeType === 'audio' && roomId && activeClient;
+    const shouldEndAudio = endAudio && activeType === 'audio' && roomId && activeClient && tokenAllowsPublish;
+    const shouldLeave = leaveMembership && !shouldEndAudio && audioMembershipJoined && activeType === 'audio' && roomId && activeClient;
     audioMembershipJoined = false;
     tokenAllowsPublish = false;
     moderationMuted = false;
@@ -141,7 +149,11 @@
         await currentRoom.disconnect();
       } catch (error) { console.warn('[IQZodiac realtime] disconnect failed', error); }
     }
-    if (shouldLeave) {
+    let audioEnded = false;
+    if (shouldEndAudio) {
+      try { await endAudioRoom(activeClient, roomId); audioEnded = true; }
+      catch (error) { console.warn('[IQZodiac realtime] audio room end failed', error); }
+    } else if (shouldLeave) {
       try { await leaveMembership(activeClient, roomId); }
       catch (error) { console.warn('[IQZodiac realtime] membership cleanup failed', error); }
     }
@@ -161,13 +173,13 @@
       if (hideModal) modal.hidden = true;
     }
     if (hideModal) { unlockPageScroll(); document.body.classList.remove('livekit-room-open'); }
-    if (roomId) window.dispatchEvent(new CustomEvent('iqzodiac-livekit-closed', { detail: { type: endedType, roomId } }));
+    if (roomId) window.dispatchEvent(new CustomEvent('iqzodiac-livekit-closed', { detail: { type: endedType, roomId, ended: audioEnded } }));
     if (restoreFocus && previousFocus?.isConnected) previousFocus.focus();
     if (restoreFocus) previousFocus = null;
   };
-  const close = async (leaveMembership = false) => {
+  const close = async (leaveMembership = false, endAudio = false) => {
     requestVersion += 1;
-    await teardown(true, true, leaveMembership);
+    await teardown(true, true, leaveMembership, endAudio);
   };
   const tokenRequest = async (type, roomId, accessToken) => {
     if (!apiBase) throw new Error('livekit_endpoint_missing');
@@ -769,20 +781,23 @@
   };
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal && !modal.hidden) { event.preventDefault(); void close(false); }
+    if (event.key === 'Escape' && modal && !modal.hidden) { event.preventDefault(); void close(false, activeType === 'audio' && tokenAllowsPublish); }
   });
   window.addEventListener('pagehide', () => {
     if (admittedMembership) {
       const { client, roomId, accessToken } = admittedMembership;
+      const hostIsLeavingAudioRoom = activeType === 'audio' && tokenAllowsPublish;
       admittedMembership = null;
       audioMembershipJoined = false;
       const restUrl = String(client?.rest?.url || '').replace(/\/$/, '');
       const apiKey = String(client?.supabaseKey || '');
       if (restUrl && apiKey && accessToken) {
-        void fetch(`${restUrl}/rpc/iqzodiac_leave_audio_room`, { method: 'POST', keepalive: true, headers: { apikey: apiKey, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_room_id: roomId }) }).catch((error) => console.warn('[IQZodiac realtime] page-exit membership cleanup failed', error));
+        const rpc = hostIsLeavingAudioRoom ? 'iqzodiac_end_audio_room' : 'iqzodiac_leave_audio_room';
+        void fetch(`${restUrl}/rpc/${rpc}`, { method: 'POST', keepalive: true, headers: { apikey: apiKey, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_room_id: roomId }) }).catch((error) => console.warn('[IQZodiac realtime] page-exit room cleanup failed', error));
       } else {
-        try { void client.rpc('iqzodiac_leave_audio_room', { p_room_id: roomId }).catch((error) => console.warn('[IQZodiac realtime] page-exit membership cleanup failed', error)); }
-        catch (error) { console.warn('[IQZodiac realtime] page-exit membership cleanup failed', error); }
+        const rpc = hostIsLeavingAudioRoom ? 'iqzodiac_end_audio_room' : 'iqzodiac_leave_audio_room';
+        try { void client.rpc(rpc, { p_room_id: roomId }).catch((error) => console.warn('[IQZodiac realtime] page-exit room cleanup failed', error)); }
+        catch (error) { console.warn('[IQZodiac realtime] page-exit room cleanup failed', error); }
       }
     }
     if (liveRoomId && activeClient && liveAccessToken) {
