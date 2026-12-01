@@ -29,7 +29,7 @@ const routeFiles = {
   '/iqz-admin-login': 'iqz-admin-login.html',
   '/discover': 'discover.html',
   '/discovery-profile': 'discovery-profile.html',
-  '/rooms': 'live.html',
+  '/rooms': 'rooms.html',
   '/audio-rooms': 'audio-rooms.html',
   '/live': 'live.html',
   '/messages': 'messages.html',

@@ -34,7 +34,15 @@
     },
     {
       "path": "/rooms",
+      "title": "Live Spaces — IQZodiac"
+    },
+    {
+      "path": "/audio-rooms",
       "title": "Audio Rooms — IQZodiac"
+    },
+    {
+      "path": "/live",
+      "title": "Live Broadcasts — IQZodiac"
     },
     {
       "path": "/messages",
