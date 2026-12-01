@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  const sizeHeights = { leaderboard: 90, medium_rectangle: 250, square: 300, half_page: 600, billboard: 250, responsive: 250 };
+  const safeUrl = (value) => { try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } };
+  const escapeAttr = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const pageSection = () => document.body?.dataset.adSection || 'all';
   const placementsFor = (ad) => Array.isArray(ad.placements) && ad.placements.length ? ad.placements : [ad.placement];
   const sectionsFor = (ad) => Array.isArray(ad.sections) && ad.sections.length ? ad.sections : [ad.placement === 'reels_between' ? 'reels' : 'home'];
@@ -104,10 +107,19 @@
     }
   };
 
-  const adDocument = (html, adId) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{font-family:system-ui,sans-serif}</style></head><body>${html}<script>document.addEventListener('click',function(event){var link=event.target&&event.target.closest?event.target.closest('a[href]'):null;if(event.isTrusted&&link&&(!link.target||link.target==='_self')){try{var destination=new URL(link.href,document.baseURI);if(destination.protocol==='http:'||destination.protocol==='https:')link.target='_top'}catch(_){}}parent.postMessage({type:'iqzodiac-ad-click',adId:${JSON.stringify(adId)}},'*')},true);<\/script></body></html>`;
+  const creativeFor = (ad) => {
+    const destination = safeUrl(ad.destination_url);
+    const target = ad.open_in_new_tab === false ? '_self' : '_blank';
+    const media = ad.ad_type === 'embed' && safeUrl(ad.embed_url)
+      ? `<iframe src="${escapeAttr(safeUrl(ad.embed_url))}" title="${escapeAttr(ad.title || ad.name)}" style="width:100%;height:100%;min-height:180px;border:0;display:block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+      : (ad.html_code || '');
+    const copy = (ad.title || ad.description || ad.cta_text) ? `<div class="iq-ad-copy">${ad.title ? `<h2>${escapeAttr(ad.title)}</h2>` : ''}${ad.description ? `<p>${escapeAttr(ad.description)}</p>` : ''}${ad.cta_text && destination ? `<a class="iq-ad-cta" href="${escapeAttr(destination)}" target="${target}" rel="noopener noreferrer">${escapeAttr(ad.cta_text)}</a>` : ''}</div>` : '';
+    return `<div class="iq-ad-shell">${media}${copy}</div>`;
+  };
+  const adDocument = (html, adId) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{font-family:system-ui,sans-serif}.iq-ad-shell{position:relative;width:100%;height:100%;overflow:hidden}.iq-ad-copy{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82))}.iq-ad-copy h2,.iq-ad-copy p{margin:0 0 5px}.iq-ad-copy h2{font-size:18px}.iq-ad-copy p{font-size:12px}.iq-ad-cta{display:inline-block;padding:7px 12px;border-radius:5px;background:#83e5e8;color:#07101e;text-decoration:none;font-size:12px;font-weight:700}</style></head><body>${html}<script>document.addEventListener('click',function(event){var link=event.target&&event.target.closest?event.target.closest('a[href]'):null;if(event.isTrusted&&link&&(!link.target||link.target==='_self')){try{var destination=new URL(link.href,document.baseURI);if(destination.protocol==='http:'||destination.protocol==='https:')link.target='_top'}catch(_){}}parent.postMessage({type:'iqzodiac-ad-click',adId:${JSON.stringify(adId)}},'*')},true);<\/script></body></html>`;
 
   const versionFor = (ad) => {
-    const source = `${ad.id}|${ad.updated_at || ''}|${ad.name || ''}|${ad.height_px || ''}|${ad.html_code || ''}`;
+    const source = `${ad.id}|${ad.updated_at || ''}|${ad.name || ''}|${ad.height_px || ''}|${ad.html_code || ''}|${ad.title || ''}|${ad.destination_url || ''}|${ad.size_preset || ''}`;
     let hash = 2166136261;
     for (let index = 0; index < source.length; index += 1) hash = Math.imul(hash ^ source.charCodeAt(index), 16777619);
     return (hash >>> 0).toString(36);
@@ -120,8 +132,8 @@
     frame.loading = 'lazy';
     frame.referrerPolicy = 'no-referrer';
     frame.sandbox.add('allow-scripts', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox', 'allow-top-navigation-by-user-activation');
-    frame.style.height = `${Math.max(40, Math.min(600, Number(ad.height_px) || 100))}px`;
-    frame.srcdoc = adDocument(ad.html_code, ad.id);
+    frame.style.height = `${Math.max(40, Math.min(600, sizeHeights[ad.size_preset] || Number(ad.height_px) || 100))}px`;
+    frame.srcdoc = adDocument(creativeFor(ad), ad.id);
     frame.dataset.adId = String(ad.id);
     frame.dataset.adVersion = versionFor(ad);
     return frame;
@@ -177,7 +189,7 @@
     if (!client) return;
     if (refreshPromise) return refreshPromise;
     refreshPromise = (async () => {
-      const { data, error } = await client.from('site_ads').select('id,name,placement,placements,sections,html_code,height_px,priority,is_active,starts_at,ends_at,created_at,updated_at').order('priority', { ascending: false }).order('created_at', { ascending: false }).limit(100);
+      const { data, error } = await client.from('site_ads').select('id,name,placement,placements,sections,html_code,height_px,priority,is_active,starts_at,ends_at,created_at,updated_at,ad_type,title,description,cta_text,destination_url,open_in_new_tab,size_preset,embed_url').order('priority', { ascending: false }).order('created_at', { ascending: false }).limit(100);
       if (error) throw error;
       const now = Date.now();
       ads = (data || []).filter((ad) => currentlyActive(ad, now));

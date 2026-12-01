@@ -9,6 +9,7 @@
   const actionButtons = [...document.querySelectorAll('[data-ad-action]')];
   const sectionSelect = $('#ad-section');
   const placementSelect = $('#ad-placement');
+  const sizeHeights = { leaderboard: 90, medium_rectangle: 250, square: 300, half_page: 600, billboard: 250, responsive: 250 };
   const supportedPages = [
     { value: 'home', label: 'Home' },
     { value: 'reels', label: 'Reels' },
@@ -53,6 +54,7 @@
     status.dataset.warning = kind === 'warning' ? 'true' : 'false';
   };
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const validUrl = (value) => { if (!value) return true; try { const url = new URL(value); return url.protocol === 'http:' || url.protocol === 'https:'; } catch { return false; } };
   const frame = (html, height) => {
     const iframe = document.createElement('iframe');
     iframe.sandbox.add('allow-scripts', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox');
@@ -114,6 +116,7 @@
     form.reset();
     $('#ad-id').value = '';
     $('#ad-height').value = '100';
+    $('#ad-type').value = 'html'; $('#ad-size').value = 'responsive'; $('#ad-title').value = ''; $('#ad-description').value = ''; $('#ad-cta').value = ''; $('#ad-destination').value = ''; $('#ad-new-tab').checked = true; $('#ad-embed').value = ''; $('#ad-html').required = true;
     $('#ad-priority').value = '0';
     editingId = null;
     editingTarget = null;
@@ -137,22 +140,33 @@
     }
     return {
       name: $('#ad-name').value.trim(),
+      ad_type: $('#ad-type').value,
+      title: $('#ad-title').value.trim(),
+      description: $('#ad-description').value.trim(),
+      cta_text: $('#ad-cta').value.trim(),
+      destination_url: $('#ad-destination').value.trim() || null,
+      open_in_new_tab: $('#ad-new-tab').checked,
+      size_preset: $('#ad-size').value,
+      embed_url: $('#ad-embed').value.trim() || null,
       sections,
       placements,
       html_code: $('#ad-html').value,
-      height_px: Number($('#ad-height').value),
+      height_px: Number($('#ad-height').value) || sizeHeights[$('#ad-size').value] || 250,
       priority: Number($('#ad-priority').value),
       is_active: action === 'publish'
     };
   };
   const showPreview = () => {
     const value = readForm('draft');
-    if (!value.html_code.trim()) {
+    if (value.ad_type === 'embed' && !value.embed_url) { setStatus('Enter an Embed URL before opening the preview.', 'error'); $('#ad-embed').focus(); return; }
+    if (value.ad_type === 'html' && !value.html_code.trim()) {
       setStatus('Add the HTML creative before opening the preview.', 'error');
       $('#ad-html').focus();
       return;
     }
-    preview.replaceChildren(frame(value.html_code, value.height_px));
+    const creative = value.ad_type === 'embed' ? `<iframe src="${escape(value.embed_url)}" title="${escape(value.title || value.name)}" style="width:100%;height:100%;border:0" allowfullscreen></iframe>` : value.html_code;
+    preview.replaceChildren(frame(creative, value.height_px));
+    preview.dataset.size = value.size_preset;
     preview.hidden = false;
   };
 
@@ -183,7 +197,7 @@
   };
 
   const load = async () => {
-    const { data, error } = await client.from('site_ads').select('id,name,placement,placements,sections,html_code,height_px,priority,is_active,starts_at,ends_at,created_at,updated_at').order('updated_at', { ascending: false }).limit(200);
+    const { data, error } = await client.from('site_ads').select('id,name,placement,placements,sections,html_code,height_px,priority,is_active,starts_at,ends_at,created_at,updated_at,ad_type,title,description,cta_text,destination_url,open_in_new_tab,size_preset,embed_url').order('updated_at', { ascending: false }).limit(200);
     if (error) throw error;
     const ads = data || [];
     list.replaceChildren();
@@ -207,10 +221,11 @@
     event.preventDefault();
     const action = event.submitter?.dataset.adAction || 'publish';
     const value = readForm(action);
-    if (!value.name || !value.html_code.trim()) {
-      setStatus('Enter a campaign name and HTML creative first.', 'error');
+    if (!value.name || (value.ad_type === 'html' && !value.html_code.trim()) || (value.ad_type === 'embed' && !value.embed_url)) {
+      setStatus(value.ad_type === 'embed' ? 'Enter a campaign name and Embed URL first.' : 'Enter a campaign name and HTML creative first.', 'error');
       return;
     }
+    if (!validUrl(value.destination_url) || (value.ad_type === 'embed' && !validUrl(value.embed_url))) { setStatus('Destination and Embed URLs must use http:// or https://.', 'error'); return; }
     if (!targetCompatibility(value.sections, value.placements)) {
       setStatus('Choose a page and a placement that is available on that page. Your ad data has not been changed.', 'error');
       if (sectionSelect.value === '__saved__') sectionSelect.focus();
@@ -336,6 +351,8 @@
         showSummary();
       });
       form.addEventListener('submit', (event) => { void save(event); });
+      $('#ad-type').addEventListener('change', () => { $('#ad-html').required = $('#ad-type').value === 'html'; });
+      $('#ad-size').addEventListener('change', () => { const value = sizeHeights[$('#ad-size').value]; if (value) $('#ad-height').value = value; showPreview(); });
       $('#ad-preview-button').addEventListener('click', showPreview);
       $('#ad-reset').addEventListener('click', reset);
       $('#ads-refresh-analytics').addEventListener('click', async (event) => {

@@ -35,8 +35,14 @@
         <form id="ad-form" class="ads-form">
           <input id="ad-id" type="hidden" />
           <label class="ads-label" for="ad-name">Campaign name<input id="ad-name" class="ads-input" maxlength="120" required placeholder="e.g. Summer campaign" /></label>
-          <label class="ads-label" for="ad-html">Ad creative (HTML)<textarea id="ad-html" class="ads-textarea" dir="ltr" spellcheck="false" maxlength="200000" required placeholder="<a href=&quot;https://example.com&quot; target=&quot;_blank&quot;><img src=&quot;https://example.com/banner.jpg&quot; alt=&quot;Campaign&quot;></a>"></textarea></label>
-          <p class="ads-helper ads-html-note">The preview and live ad run in a sandboxed frame. Do not include code that requests access to the IQZodiac page or a visitor session.</p>
+          <div class="ads-row"><label class="ads-label" for="ad-type">Ad type<select id="ad-type" class="ads-select"><option value="html">HTML creative</option><option value="embed">Embed (YouTube / iframe)</option></select></label><label class="ads-label" for="ad-size">Ad size<select id="ad-size" class="ads-select"><option value="leaderboard">728×90 Leaderboard</option><option value="medium_rectangle">300×250 Medium Rectangle</option><option value="square">300×300 Square</option><option value="half_page">300×600 Half Page</option><option value="billboard">970×250 Billboard</option><option value="responsive" selected>Responsive</option></select></label></div>
+          <div class="ads-row"><label class="ads-label" for="ad-title">Ad title<input id="ad-title" class="ads-input" maxlength="160" placeholder="A short headline" /></label><label class="ads-label" for="ad-cta">CTA button text<input id="ad-cta" class="ads-input" maxlength="60" placeholder="Learn more" /></label></div>
+          <label class="ads-label" for="ad-description">Short description<textarea id="ad-description" class="ads-input ads-short-textarea" maxlength="300" rows="2" placeholder="A short message for visitors"></textarea></label>
+          <label class="ads-label" for="ad-destination">Destination URL<input id="ad-destination" class="ads-input" type="url" placeholder="https://example.com/offer" /></label>
+          <label class="ads-check"><input id="ad-new-tab" type="checkbox" checked /> Open destination in a new tab</label>
+          <label class="ads-label" for="ad-embed">Embed URL (for YouTube or iframe)<input id="ad-embed" class="ads-input" type="url" placeholder="https://www.youtube.com/embed/..." /></label>
+          <label class="ads-label" for="ad-html">Ad creative (HTML)<textarea id="ad-html" class="ads-textarea" dir="ltr" spellcheck="false" maxlength="200000" placeholder="<a href=&quot;https://example.com&quot; target=&quot;_blank&quot;><img src=&quot;https://example.com/banner.jpg&quot; alt=&quot;Campaign&quot;></a>"></textarea></label>
+          <p class="ads-helper ads-html-note">Use HTML creative or choose Embed. The preview and live ad run in a sandboxed frame.</p>
 
           <section class="ads-target-panel" aria-labelledby="ad-target-heading">
             <div class="ads-target-heading"><div><p class="ads-step">TARGETING · 02</p><h3 id="ad-target-heading">Where should it appear?</h3></div><span class="ads-target-badge">SAVED TO DATABASE</span></div>
