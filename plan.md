@@ -36,3 +36,63 @@
 - الأمان: جداول additive وسياسات RLS تعرض المنشور فقط؛ أي إضافة أو استيراد أو تحرير أو نشر أو إدارة تصنيف تتطلب Edge Function موثقة تتحقق من JWT ودور `owner`. لا تُختبر كتابة أو استيراد على قاعدة الإنتاج قبل نشر الميزة.
 - الواجهة: يعاد استخدام النمط الداكن والسماوي الحالي، مع RTL للعربية وملاءمة الهاتف؛ يضاف رابط من Discover وصفحة عامة مستقلة، وتبويب أخبار ونماذج المصدر/الخبر/التصنيف في لوحة الإدارة. بطاقة Daily تعرض المقالات المنشورة والتصنيفات النشطة من مركز الأخبار نفسه.
 - الملفات: `news.html` و`news.js` للزوار، `daily.html` و`daily.js` لبطاقة Daily، `admin-news.js` وملحق لوحة `iqz-control-7f3a91c2.html` للإدارة، migration جديدة، ووظيفة خادمية `admin-news`؛ لا تُعدّل جداول Discover News الحالية.
+
+
+# IQZodiac Visual Website Builder — خطة التنفيذ
+
+## الهدف والنطاق
+إضافة وحدة `Visual Website Builder` داخل صفحة الإدارة الحالية `iqz-control-7f3a91c2.html` فقط. ستعيد الوحدة استخدام نظام `site_pages` و`site_menus` و`site_menu_items` وطبقة Supabase الحالية، وتخزن إعدادات العرض المنشورة كطبقة additive فوق HTML/CSS/JavaScript الأصلي. لن تُحذف ملفات أصلية، ولن تُنشأ لوحة ثانية أو روابط عامة للمحرر، ولن تتغير مسارات الموقع أو منطق مكوناته الديناميكية.
+
+النسخة الأولى القابلة للتسليم تغطي: اكتشاف الصفحات الفعلية من المستودع، مكتبة عناصر Structure/Content/Website Components، إضافة وترتيب وإخفاء وحذف العناصر التي أنشأها المحرر، تعديل الخصائص المرئية للنص والصورة والزر والحاويات، أوضاع Desktop/Tablet/Mobile، حفظ مسودة، معاينة محلية فورية، نشر متحقق، سجل إصدارات ومعاينة/مقارنة/استعادة، محرر CSS محدود ومتحقق، ومحرر JavaScript لا يعمل إلا في sandboxed iframe للمعاينة ولا يُحقن في سياق الموقع الرئيسي.
+
+## قرارات السلامة والبيانات
+- سيُضاف جدول واحد additive باسم `visual_builder_documents` مع `page_key` و`page_path` و`page_name` و`draft_config` و`published_config` و`draft_css` و`published_css` و`draft_script` و`published_script` و`draft_revision` و`published_revision` وحقول المسؤول والتوقيت و`custom_scripts_enabled` و`emergency_scripts_disabled`.
+- سيُضاف جدول تاريخي `visual_builder_versions` يحتفظ بـ snapshot كامل قبل كل نشر أو استعادة، ولا يحذف السجلات القديمة.
+- سيُضاف جدول `visual_builder_permissions` اختياري لتفويض الموظفين صراحة، مع اعتبار `iqzodiac_is_admin()` مخولًا تلقائيًا. لا تعتمد الواجهة على الإخفاء وحده؛ كل القراءة المحمية والكتابة والنشر والاستعادة تمر عبر RLS ودوال `security definer` تتحقق من `iqzodiac_is_admin()` أو تفويض Visual Builder نشط.
+- الإعدادات المنشورة العامة فقط قابلة للقراءة للزوار. المسودات، السكربتات غير المنشورة، metadata المسؤول، وسجل الإصدارات محمية بالكامل.
+- منع الكتابة المتزامنة يتم عبر `expected_draft_revision`/`expected_published_revision`; عند تعارض النسخة يُرفض الحفظ بدل الكتابة فوق تعديل مسؤول آخر.
+- CSS يُرفض إذا احتوى على `@import` أو `url(` أو `behavior` أو selectors تستهدف `html`, `body`, `script`, `iframe`, النماذج الحساسة أو selectors الحماية، ويُطبّق داخل wrapper خاص بالموقع/الصفحة.
+- JavaScript لا يُنفذ في الموقع الرئيسي مطلقًا؛ لا `eval()` ولا `new Function()` ولا إدراج script غير موثوق. المعاينة تُنشئ iframe `sandbox="allow-scripts"` مع CSP `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'` ولا تُمرر له رموز أو كائنات parent. النشر يحفظ الكود الموثق فقط، ويظل التنفيذ العام معطلًا افتراضيًا إلى أن يُفعّل المسؤول صراحة، مع مفتاح تعطيل طارئ.
+
+## مسار العرض
+`visual-builder-runtime.js` سيُحمّل فقط في صفحات الموقع التي تحتوي على إعدادات منشورة وبتكلفة طلب واحد محدود للصفحة الحالية. سيستخدم cache ذاكرة الصفحة مع fallback صامت إلى التصميم الأصلي عند فشل Supabase أو فشل التحقق. سيطبّق classes وCSS variables وخصائص مرئية على عقد تحمل `data-vb-key`، ويضيف العناصر الجديدة إلى مناطق مدعومة دون إعادة بناء التطبيق أو استبدال event handlers. المكونات الديناميكية (`auth`, `match`, `messaging`, `profile`, `payments`, `live`, `database`) تُعلّم protected ولا يمكن حذفها أو تغيير منطقها؛ يسمح لها فقط بخصائص presentation من القائمة البيضاء.
+
+اكتشاف الصفحات سيكون من قائمة HTML الفعلية في المستودع وخريطة `routeFiles` الحالية، مع صفحات الإدارة/المحتوى الظاهرة فقط للمسؤول وفق الصلاحية. لن تُخترع صفحات أو مسارات جديدة. القوائم ستبقى عبر `site-menus.js` و`site-menu-admin.js`، وتُعرض في Visual Builder كـ Website Component قابل لتعديل label/icon/visibility/order دون إنشاء نظام قائمة ثانٍ.
+
+## واجهة الوحدة
+تضاف تبويبات داخل `admin-nav` الحالية: `Visual Builder` و`Pages` و`Styles & Scripts` و`Version History`. داخل مساحة المحرر توجد مكتبة عناصر يسارًا، canvas في الوسط، ولوحة خصائص يمينًا، مع toolbar للصفحة، المقاس، undo/redo، Save Draft، Preview، Publish، Discard. Drag & Drop يستخدم HTML Drag and Drop مع fallback لأزرار Move up/down على الهاتف. كل زر مرتبط بعملية حقيقية ويعرض حالة Supabase أو تعارض النسخة، ولا توجد أزرار شكلية.
+
+العناصر المدعومة في registry: Section, Container, Row, Column, Grid, Divider, Spacer؛ Heading, Text, Image, Video, Button, Icon, Link, Badge, Card, Banner, Carousel؛ Navigation Menu, Footer, Header, Announcement Bar, Advertisement Block, Profile Card, Product Card, Custom Content Block. العناصر الديناميكية الموجودة تُكتشف كـ protected وتُعرض للتحرير المرئي فقط. الإضافة الجديدة تستخدم schema موحدًا مع `element_key`, `element_type`, `region`, `sort_order`, `visibility`, `protected`, `content`, `styles`, `responsive`.
+
+## CSS وJavaScript
+محرر CSS سيكون textarea محسّنًا بلا مكتبة كبيرة: line numbers عبر CSS counter، بحث داخل النص، formatting محافظ، validation قبل الحفظ، scope عالمي/صفحة/مكون، responsive blocks وhover، enable/disable، preview غير منشور، وreset إلى snapshot سابق. لا يُعدّل ملفات CSS الأصلية.
+
+محرر JavaScript سيعرض validation static rules، عدد الأسطر، اسم snippet، نطاق الصفحة، enable/disable، draft/preview/publish/history. Preview يرسل code إلى iframe مع `postMessage` محدود النوع للـ preview فقط؛ لا يسمح بالوصول إلى parent أو storage أو Supabase أو الشبكة أو مفاتيح التطبيق. Runtime العام لا يقرأ إلا `published_script` إذا كان `custom_scripts_enabled=true` و`emergency_scripts_disabled=false` وبعد تحقق الصلاحيات/النطاق، والأصل أن يكون معطلًا.
+
+## بنية المشروع ومسؤولية الملفات
+- `iqz-control-7f3a91c2.html`: تبويب Visual Builder والـ dialogs/toolbar داخل لوحة الإدارة الحالية.
+- `visual-builder.css`: أنماط workspace والـ canvas والخصائص والجداول والاستجابة للهاتف.
+- `visual-builder.js`: registry، اكتشاف الصفحات، canvas، الخصائص، drag/reorder، undo/redo، drafts، preview، publish، CSS/JS validation، history.
+- `visual-builder-runtime.js`: طبقة تطبيق الإعدادات المنشورة للصفحات العامة فقط مع fallback.
+- `visual-builder-sandbox.html`: مستند iframe ثابت للمعاينة الآمنة دون امتيازات التطبيق.
+- `supabase/migrations/20261202120000_visual_builder.sql`: الجداول، القيود، triggers، RLS، دوال الحفظ/النشر/الاستعادة وسجل التدقيق.
+- `public/manus-routes.json`: يظل متزامنًا مع المسارات الفعلية؛ لا تُضاف مسارات غير موجودة.
+- `TODO.md`: شروط القبول الحالية وحالة كل نتيجة مع عدم إعلان ما لم يُختبر.
+
+## التصميم
+**الأسلوب المختار: Editorial control room / احتمال 0.06.** بديلان مرفوضان: Neon arcade / 0.04، Minimal white canvas / 0.08.
+
+- **الحركة التصميمية:** غرفة تحكم تحريرية داكنة تستند إلى سطح IQZodiac الحالي، مع حدود دقيقة وطبقات زجاجية خفيفة بدل لوحة جديدة منفصلة.
+- **المبادئ:** وضوح الحالة، حماية الوظيفة قبل الحرية، كثافة معلومات قابلة للمسح، واستجابة عملية للهاتف.
+- **فلسفة الألوان:** الخلفية الكحلية تحافظ على هوية الإدارة، السماوي يرمز إلى الحالة المحفوظة/المنشورة، البنفسجي يميز المعاينة، والأحمر محصور في التحذير والتعطيل.
+- **نمط التخطيط:** شريط أدوات ثابت أعلى workspace، مكتبة قابلة للطي، canvas بمقاس معاينة حقيقي، ولوحة خصائص تتحول إلى drawer على الهاتف؛ ليس هناك grid مركزي منفصل عن لوحة الإدارة.
+- **العناصر المميزة:** outline سماوي للعقدة المحددة، شارة `PROTECTED` للمكونات الديناميكية، ووسم revision بجانب حالة المسودة.
+- **فلسفة التفاعل:** كل تعديل مرئي فورًا لكنه لا يصل للزوار قبل Publish؛ العمليات الخطرة تتطلب تأكيدًا وتعرض سبب الحماية/التعارض.
+- **الحركة:** انتقالات قصيرة 140–220ms، دون animation يؤثر على canvas أو يعيق drag، وreduced-motion يحذف المؤثرات غير الضرورية.
+- **الخطوط:** Manrope للعناوين والنصوص، DM Mono للمعرفات/الإصدارات/الكود، وNoto Sans Arabic عند عرض العربية.
+- **جوهر العلامة:** IQZodiac يمنح مالك الموقع تحكمًا بصريًا آمنًا دون التضحية بوظائف المجتمع؛ السمات: هادئ، دقيق، مسؤول.
+- **صوت العلامة:** أزرار مباشرة مثل «حفظ المسودة» و«نشر الإعدادات»، ورسائل مثل «المسودة محفوظة، والموقع العام لم يتغير» و«هذا المكون محمي لأن وظائفه متصلة ببيانات الموقع».
+- **الشعار واللون:** يعاد استخدام wordmark/رمز IQZodiac الحالي، مع السماوي `#83e5e8` كلون توقيع للحالة الآمنة.
+
+## التنفيذ والتحقق
+بعد حفظ الخطة ستُحدّث `TODO.md` أولًا، ثم تُضاف migration محلية وتُراجع مقابل مخطط Supabase الفعلي قبل تطبيقها. سيُجرى `npm run check` و`git diff --check` وفحوص static للـ HTML/IDs وgrep يمنع `eval/new Function`، وفحوص HTTP للمسارات الأصلية، ومراجعة read-only عبر agent واحد للمتطلبات. لن تُنشأ بيانات إنتاج وهمية، ولن يُعلن نجاح اختبار publish/restore أو اختبار حساب غير مصرح به إلا بأدلة فعلية؛ أي اختبار تفاعلي يتطلب حسابًا حقيقيًا سيُذكر كاختبار محجوز يدويًا.

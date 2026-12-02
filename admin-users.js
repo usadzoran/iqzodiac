@@ -235,11 +235,27 @@
       client = await window.IQZodiacSupabase.ready;
       const { data, error } = await client.auth.getSession();
       if (error || !data.session) { showFailure('سجّل الدخول بحساب مالك الموقع أولًا.', true); return false; }
-      await api({ action: 'list', page: 1, per_page: perPage });
+      let ownerAccess = true;
+      try {
+        await api({ action: 'list', page: 1, per_page: perPage });
+      } catch (ownerError) {
+        const { data: visualBuilderAllowed, error: visualBuilderError } = await client.rpc('iqzodiac_visual_builder_can_manage');
+        if (visualBuilderError || visualBuilderAllowed !== true) throw ownerError;
+        ownerAccess = false;
+        document.querySelectorAll('[data-admin-tab]').forEach((tab) => {
+          if (tab.dataset.adminTab !== 'visual-builder') tab.hidden = true;
+        });
+        document.querySelectorAll('[data-admin-section]').forEach((section) => {
+          section.classList.toggle('is-active', section.dataset.adminSection === 'visual-builder');
+        });
+        const visualBuilderTab = document.querySelector('[data-admin-tab="visual-builder"]');
+        visualBuilderTab?.classList.add('is-active');
+        visualBuilderTab?.setAttribute('aria-selected', 'true');
+      }
       loading.hidden = true;
       content.hidden = false;
       content.style.display = 'block';
-      await loadUsers();
+      if (ownerAccess) await loadUsers();
       return true;
     } catch (error) {
       showFailure(error.message || 'تعذر فتح لوحة إدارة المستخدمين.');

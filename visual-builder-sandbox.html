@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IQZodiac Visual Builder Sandbox</title>
+  <style>body{font:14px system-ui;background:#111827;color:#e5e7eb;margin:0;padding:16px}#status{opacity:.75}</style>
+</head>
+<body>
+  <p id="status">مساحة JavaScript المعزولة للمعاينة فقط.</p>
+  <div id="sandbox-root" aria-live="polite"></div>
+  <script>
+    (() => {
+      'use strict';
+      window.addEventListener('message', (event) => {
+        if (!event.data || event.data.type !== 'iqzodiac-vb-run-script') return;
+        const code = typeof event.data.script === 'string' ? event.data.script.slice(0, 120000) : '';
+        document.getElementById('status').textContent = code ? 'تم تشغيل المعاينة داخل iframe معزول.' : 'لا يوجد JavaScript للمعاينة.';
+        document.querySelectorAll('[data-vb-user-script]').forEach((node) => node.remove());
+        if (!code) return;
+        const script = document.createElement('script');
+        script.dataset.vbUserScript = 'true';
+        script.textContent = code;
+        document.body.appendChild(script);
+      });
+    })();
+  </script>
+</body>
+</html>

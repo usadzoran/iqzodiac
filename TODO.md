@@ -114,3 +114,22 @@
 - [x] شغّل الفحوص المحلية، ثم طبّق ترحيل الأخبار الأساسي وقراءة الزوار وانشر الوظيفة إلى Supabase. ارفع التغييرات إلى GitHub بعد المراجعة، وادمج طلب التغيير رقم 10 إلى `main` بعد نجاح الفحوص.
 
 > حالة مركز الأخبار (2026-11-30): طُبّق الترحيلان على مشروع Supabase Zodiaque، ونُشرت `admin-news` مع تحقق JWT. تحققت قراءة `anon` وسياسات RLS، ولم تُنشأ أي مقالات أو تصنيفات إنتاجية للاختبار. اجتاز `npm run check` وفحص وظيفة TypeScript وHTML والتبويبات و`git diff --check`. ترتيب الشعبية يعرض الأعلى مشاهدة ضمن أفضل 100 نتيجة مطابقة، وتُسجّل المشاهدات الفريدة للحسابات المسجلة فقط.
+
+
+## IQZodiac Visual Website Builder
+- [ ] أضف Visual Website Builder داخل `iqz-control-7f3a91c2.html` الحالية فقط، دون إنشاء لوحة Admin ثانية أو رابط عام للمحرر، ودون حذف أو استبدال HTML/CSS/JavaScript أو كسر المصادقة والأقسام والقوائم وFooter وMatch وDiscover والرسائل والملفات الشخصية وMarketplace والغرف والبث.
+- [ ] اكتشف الصفحات الموجودة فعليًا من ملفات HTML وخريطة `routeFiles` الحالية، واعرض الاسم والرابط والنوع وحالة الإعدادات وتاريخ آخر تعديل؛ لا تخترع صفحات أو تغيّر الروابط، واسمح بفتح الصفحة في المحرر وفق الصلاحية.
+- [ ] وفّر مكتبة عناصر Structure: Section, Container, Row, Column, Grid, Divider, Spacer؛ وContent: Heading, Text, Image, Video, Button, Icon, Link, Badge, Card, Banner, Carousel؛ وWebsite Components: Navigation Menu, Footer, Header, Announcement Bar, Advertisement Block, Profile Card, Product Card, Custom Content Block.
+- [ ] اسمح بإضافة العناصر إلى مناطق مدعومة، تحريكها لأعلى/أسفل، إعادة ترتيب الأقسام، نقلها بين الحاويات المتوافقة، تكرارها، إخفائها، حذف العناصر الجديدة فقط، والتراجع/الإعادة؛ استخدم fallback بأزرار واضحة للهاتف، واحمِ المكونات الديناميكية من الحذف أو فقدان Event Handlers.
+- [ ] اسمح بتحرير الخصائص المرئية فقط: النص والخط والحجم والوزن والتباعد والمحاذاة والألوان والخلفية والتدرج والحدود والأبعاد والمسافات وFlex/Grid والمظهر والظلال والشفافية والانتقالات والصور وalt/object-fit وأزرار النص والرابط والألوان والحجم؛ لا تسمح بتعديل منطق التطبيق الداخلي أو مفاتيح Supabase أو الدفع أو المصادقة.
+- [ ] وفّر أوضاع معاينة Desktop وTablet وMobile، مع تحديث فوري في canvas دون نشر تلقائي، وحافظ على التصميم الأصلي كـ fallback إذا فشل Supabase أو فشل التحقق.
+- [ ] أضف CSS Editor يحافظ على ملفات CSS الأصلية ويدعم Global/Page/Component scope وDesktop/Tablet/Mobile وhover/animation، مع line numbers/search/formatting/error detection/validation وSave Draft/Preview/Publish/Reset/Enable/Disable؛ ارفض القواعد غير الآمنة أو غير المحدودة النطاق.
+- [ ] أضف JavaScript Editor مع validation/error reporting وdraft/preview/publish/enable-disable/page selection/version history، لكن شغّل الكود في sandboxed iframe فقط مع CSP وصلاحيات محدودة؛ لا تستخدم `eval()` أو `new Function()` أو script injection في الموقع الرئيسي، ولا تسمح بالوصول إلى tokens أو Supabase أو بيانات المستخدم أو storage أو APIs غير المصرح بها، ويظل التنفيذ معطلًا افتراضيًا مع emergency disable.
+- [ ] أضف جداول additive للمستندات والإصدارات والصلاحيات فقط بعد فحص schema؛ افصل `draft_config` عن `published_config`، وسجّل المسؤول والتوقيت والـ revisions، وارفض الكتابة فوق تعديل متزامن، ولا تحذف التاريخ السابق.
+- [ ] طبّق RLS صارمًا ودوالًا متحققة server-side: الزوار يقرأون المنشور فقط، والمشرف/الموظف المفوض صراحة يقرأ المسودات ويعدل وينشر ويستعيد؛ لا يستطيع المستخدم العادي منح نفسه الصلاحية أو الوصول إلى unpublished scripts.
+- [ ] اجعل Publish يتحقق من configuration وCSS وJavaScript، ويتحقق من الصلاحية، وينشئ snapshot قبل النشر، ويسجل من نشر ومتى، ويجعل الإعداد الفعلي قابلًا للقراءة بكفاءة دون إعادة كتابة الملفات الأصلية.
+- [ ] أضف Version History يعرض رقم النسخة والمسؤول والتاريخ والوصف مع Preview وCompare وRestore وRollback؛ أنشئ snapshot قبل الاستعادة ولا تحذف السجلات، ووفر تعطيلًا طارئًا لتصميم/سكريبت منشور معيب.
+- [ ] حمّل كود المحرر داخل لوحة الإدارة فقط، ولا تحمّل مكتباته للزوار؛ طبّق طبقة runtime خفيفة على الصفحات المنشورة فقط، مع cache/fallback وعدم التأثير الكبير على الهاتف أو الأداء.
+- [ ] نفّذ الفحوص الفعلية قبل إعلان الاكتمال: دخول المشرف، منع المستخدم غير المصرح، اكتشاف الصفحات، إضافة وترتيب العناصر، تعديل النصوص والصور والأزرار والألوان والأبعاد، معاينة CSS، عزل JavaScript، بقاء المسودة غير منشورة، نشر يغيّر الموقع العام، استمرار التخطيط على الهاتف والكمبيوتر، استعادة نسخة، fallback عند فشل الطلب، وعدم كسر Auth/Match/Discover/messages/profile/live وبقاء التنقل المباشر بعد refresh.
+
+> حالة Visual Builder (2026-12-02): تم فحص لوحة الإدارة ونظام المحتوى والقوائم وSupabase schema/RLS الفعلية. لم يبدأ التنفيذ البرمجي بعد، ولم تُطبق migration أو تُنشأ بيانات اختبار إنتاجية.
