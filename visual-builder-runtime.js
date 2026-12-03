@@ -49,6 +49,13 @@
     }
     if (override.hidden === true) node.hidden = true;
   };
+  const responsiveProperties = /^(color|background-color|font-size|font-weight|line-height|text-align|border-radius|padding|margin|display|width|max-width|min-height|opacity|height|gap|grid-template-columns|flex-direction)$/i;
+  const safeDeclarations = (value) => String(value || '').split(';').map((part) => part.trim()).filter(Boolean).map((part) => { const index=part.indexOf(':'); if(index<1)return ''; const property=part.slice(0,index).trim().toLowerCase(); const val=part.slice(index+1).trim(); if(!responsiveProperties.test(property) || !val || /[{}<>]|url\s*\(|expression|javascript:|!important/i.test(val)) return ''; return `${property}:${val.slice(0,120)}`; }).filter(Boolean).join(';');
+  const applyResponsiveRules = (elements) => {
+    let rules='';
+    (Array.isArray(elements) ? elements : []).forEach((item) => { const id=safeKey(item?.id); const responsive=item?.responsive && typeof item.responsive==='object' ? item.responsive : {}; const tablet=safeDeclarations(responsive.tablet); const mobile=safeDeclarations(responsive.mobile); if(!id)return; if(tablet)rules+=`@media (min-width:601px) and (max-width:1024px){[data-vb-key=\"${id}\"]{${tablet}}}`; if(mobile)rules+=`@media (max-width:600px){[data-vb-key=\"${id}\"]{${mobile}}}`; });
+    let style=document.getElementById('iqzodiac-visual-builder-responsive'); if(!style){style=document.createElement('style');style.id='iqzodiac-visual-builder-responsive';document.head.appendChild(style);} style.textContent=rules.slice(0,120000);
+  };
   const safeUrl = (value) => {
     try {
       const url = new URL(String(value || ''), location.href);
@@ -67,6 +74,8 @@
       block.dataset.vbInserted = 'true';
       block.dataset.vbKey = safeKey(item.id);
       block.className = `vb-inserted vb-inserted-${safeKey(item.type)}`;
+      const styles = item.styles && typeof item.styles === 'object' ? item.styles : {};
+      for (const [property, value] of Object.entries(styles)) { if (/^(color|backgroundColor|fontSize|fontWeight|lineHeight|textAlign|borderRadius|padding|margin|display|width|maxWidth|minHeight|opacity|height)$/.test(property)) block.style[property] = String(value).slice(0, 120); }
       const title = document.createElement('strong');
       title.textContent = String(item.title || item.type).slice(0, 160);
       const text = document.createElement('p');
@@ -87,7 +96,7 @@
         block.append(title);
         if (text.textContent) block.append(text);
       }
-      mount.prepend(block);
+      const parentId=safeKey(item.parentId); const parent=parentId ? mount.querySelector(`[data-vb-inserted=\"true\"][data-vb-key=\"${parentId}\"]`) : null; (parent || mount).append(block);
     });
   };
   const apply = (payload, preview = false) => {
@@ -97,6 +106,7 @@
     const overrides = config.overrides && typeof config.overrides === 'object' ? config.overrides : {};
     Object.entries(overrides).forEach(([key, value]) => applyOverride(key, value));
     renderElements(config.elements);
+    applyResponsiveRules(config.elements);
     setStyle(payload.css || '');
     root.dataset.vbApplied = preview ? 'preview' : 'published';
   };
