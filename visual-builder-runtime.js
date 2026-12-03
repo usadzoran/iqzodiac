@@ -120,12 +120,10 @@
     setStyle(payload.css || '');
     root.dataset.vbApplied = preview ? 'preview' : 'published';
   };
-  const sendSelection = (event) => {
-    if (!window.parent || window.parent === window) return;
-    const node = event.target.closest?.('[data-vb-key]');
-    if (!node) return;
-    event.preventDefault();
-    event.stopPropagation();
+  const protectedSelector = '[data-dynamic-component], .live-room, .audio-room, .audio-room-card, .room-card, .site-nav, footer, .livekit-live-button, .room-join-button, .room-manage-button';
+  const postSelection = (node) => {
+    if (!window.parent || window.parent === window || !node) return;
+    const protectedNode = node.closest(protectedSelector);
     window.parent.postMessage({
       type: 'iqzodiac-vb-select',
       key: node.dataset.vbKey,
@@ -134,14 +132,35 @@
       text: node.matches('img') ? '' : node.textContent.trim().slice(0, 2000),
       href: node instanceof HTMLAnchorElement ? node.getAttribute('href') || '' : '',
       image: node instanceof HTMLImageElement ? node.currentSrc || node.src : '',
-      protected: Boolean(node.closest('[data-dynamic-component], .live-room, .audio-room, .audio-room-card, .room-card, .site-nav, footer, .livekit-live-button, .room-join-button, .room-manage-button'))
+      protected: Boolean(protectedNode)
     }, '*');
+  };
+  const beginInlineEdit = (event) => {
+    if (!window.parent || window.parent === window) return;
+    const node = event.target.closest?.('[data-vb-key]');
+    if (!node || node.closest(protectedSelector) || node.matches('img, input, textarea, select, video, audio')) return;
+    const editable = node.matches('strong,h1,h2,h3,h4,h5,h6,p,a,button') ? node : node.querySelector('strong,h1,h2,h3,h4,h5,h6,p,a,button') || node;
+    if (editable.dataset.vbEditing === 'true') return;
+    event.preventDefault(); event.stopPropagation();
+    editable.dataset.vbEditing = 'true'; editable.contentEditable = 'true'; editable.style.outline = '2px solid #38bdf8'; editable.focus();
+    const finish = () => {
+      editable.contentEditable = 'false'; delete editable.dataset.vbEditing; editable.style.outline = '';
+      const field = editable.matches('strong,h1,h2,h3,h4,h5,h6,button') ? 'title' : 'text';
+      window.parent.postMessage({type:'iqzodiac-vb-inline-edit',key:node.dataset.vbKey,field,value:editable.textContent.trim().slice(0,2000)}, '*');
+      editable.removeEventListener('blur', finish);
+    };
+    editable.addEventListener('blur', finish);
+  };
+  const sendSelection = (event) => {
+    const node = event.target.closest?.('[data-vb-key]');
+    if (!node) return;
+    event.preventDefault(); event.stopPropagation(); postSelection(node);
   };
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || !event.data || event.data.type !== 'iqzodiac-vb-preview') return;
     apply({ config: event.data.config, css: event.data.css }, true);
   });
-  if (window.top !== window.self) document.addEventListener('click', sendSelection, true);
+  if (window.top !== window.self) { document.addEventListener('click', sendSelection, true); document.addEventListener('dblclick', beginInlineEdit, true); }
   const loadPublished = async () => {
     try {
       const client = window.IQZodiacSupabase ? await window.IQZodiacSupabase.ready : null;
