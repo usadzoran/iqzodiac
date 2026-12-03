@@ -88,10 +88,20 @@
         block.append(image, text);
       } else if (item.type === 'button') {
         const href = safeUrl(item.href);
-        if (!href) return;
-        const link = document.createElement('a');
-        link.className = 'button'; link.href = href; link.textContent = title.textContent;
-        block.append(link, text);
+        const link = href ? document.createElement('a') : document.createElement('button');
+        link.className = 'button vb-builder-button';
+        link.textContent = title.textContent || 'زر';
+        if (href) {
+          link.href = href;
+          link.target = item.target === '_blank' ? '_blank' : '_self';
+          if (link.target === '_blank') link.rel = 'noopener noreferrer';
+        } else {
+          link.type = 'button';
+          link.title = 'أضف رابطًا من Inspector لتفعيل هذا الزر';
+          link.addEventListener('click', () => link.classList.add('vb-builder-button-needs-link'));
+        }
+        block.append(link);
+        if (text.textContent) block.append(text);
       } else {
         block.append(title);
         if (text.textContent) block.append(text);
