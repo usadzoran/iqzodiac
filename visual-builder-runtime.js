@@ -88,7 +88,7 @@
     };
     const isProtectedMount = (node) => node && node.closest(protectedSelector);
     const appendTree = (item, parentNode) => { const block=make(item); if (!block) return; parentNode.append(block); (byParent.get(item.id) || []).forEach((child) => appendTree(child, block)); };
-    (byParent.get('') || []).forEach((item) => { let target=mount; if(item.mountKey){ try { const candidate=document.querySelector(`[data-vb-key=\"${CSS.escape(String(item.mountKey))}\"]`); if(candidate && !isProtectedMount(candidate)) target=candidate; } catch { /* fall back to the page main mount */ } } appendTree(item,target); });
+    (byParent.get('') || []).forEach((item) => { let target=mount; if(item.mountKey){ try { const escapeKey=window.CSS?.escape ? window.CSS.escape(String(item.mountKey)) : String(item.mountKey).replace(/[^a-zA-Z0-9_-]/g,'-'); const candidate=document.querySelector(`[data-vb-key=\"${escapeKey}\"]`); if(candidate && !isProtectedMount(candidate)) target=candidate; } catch { /* fall back to the page main mount */ } } appendTree(item,target); });
   };
   const apply = (payload, preview = false) => {
     if (!payload || typeof payload !== 'object') return;
