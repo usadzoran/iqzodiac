@@ -28,6 +28,7 @@
   let page = 1;
   const perPage = 50;
   let hasNext = false;
+  let access = { role: 'none', sections: {} };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const shortId = (value) => value ? `${String(value).slice(0, 8)}…` : '—';
   const formatDate = (value) => {
@@ -235,32 +236,30 @@
       client = await window.IQZodiacSupabase.ready;
       const { data, error } = await client.auth.getSession();
       if (error || !data.session) { showFailure('سجّل الدخول بحساب مالك الموقع أولًا.', true); return false; }
-      let ownerAccess = true;
-      try {
-        await api({ action: 'list', page: 1, per_page: perPage });
-      } catch (ownerError) {
-        const { data: visualBuilderAllowed, error: visualBuilderError } = await client.rpc('iqzodiac_visual_builder_can_manage');
-        if (visualBuilderError || visualBuilderAllowed !== true) throw ownerError;
-        ownerAccess = false;
-        document.querySelectorAll('[data-admin-tab]').forEach((tab) => {
-          if (tab.dataset.adminTab !== 'visual-builder') tab.hidden = true;
-        });
-        document.querySelectorAll('[data-admin-section]').forEach((section) => {
-          section.classList.toggle('is-active', section.dataset.adminSection === 'visual-builder');
-        });
-        const visualBuilderTab = document.querySelector('[data-admin-tab="visual-builder"]');
-        visualBuilderTab?.classList.add('is-active');
-        visualBuilderTab?.setAttribute('aria-selected', 'true');
+      const { data: panelAccess, error: panelError } = await client.rpc('iqzodiac_my_admin_panel_access');
+      if (panelError || !panelAccess || !['owner', 'moderator'].includes(panelAccess.role)) throw new Error('هذا الحساب لا يملك صلاحية لوحة الإدارة.');
+      access = panelAccess;
+      const allowedSections = new Set(Object.entries(access.sections || {}).filter(([, permissions]) => Object.values(permissions || {}).some(Boolean)).map(([section]) => section));
+      document.querySelectorAll('[data-admin-tab], [data-admin-section]').forEach((node) => {
+        const key = node.dataset.adminTab || node.dataset.adminSection;
+        node.hidden = key === 'users' ? access.role !== 'owner' : !allowedSections.has(key);
+      });
+      if (access.role === 'moderator') {
+        document.querySelector('[data-admin-tab="users"]')?.remove();
+        document.querySelector('[data-admin-section="users"]')?.remove();
+        const first = document.querySelector('[data-admin-tab]:not([hidden])');
+        document.querySelectorAll('[data-admin-tab]').forEach((tab) => { const active = tab === first; tab.classList.toggle('is-active', active); tab.setAttribute('aria-selected', String(active)); });
+        document.querySelectorAll('[data-admin-section]').forEach((section) => section.classList.toggle('is-active', section.dataset.adminSection === first?.dataset.adminTab));
       }
       loading.hidden = true;
       content.hidden = false;
       content.style.display = 'block';
-      if (ownerAccess) await loadUsers();
+      if (access.role === 'owner') await loadUsers();
       return true;
     } catch (error) {
       showFailure(error.message || 'تعذر فتح لوحة إدارة المستخدمين.');
       return false;
     }
   })();
-  window.IQZodiacAdmin = Object.freeze({ api, notify, ready, get client() { return client; } });
+  window.IQZodiacAdmin = Object.freeze({ api, notify, ready, get client() { return client; }, get access() { return access; } });
 })();

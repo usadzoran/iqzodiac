@@ -49,7 +49,21 @@ Deno.serve(async (request: Request) => {
   const { data: owner, error: ownerError } = await admin.from("salon_owner_roles")
     .select("user_id").eq("user_id", actorId).eq("role", "owner").maybeSingle();
   if (ownerError) return reply(503, { error: "owner_authorization_unavailable" }, origin);
-  if (!owner) return reply(403, { error: "owner_required" }, origin);
+  const { data: moderator, error: moderatorError } = await admin.from("admin_panel_moderators")
+    .select("user_id,is_active").eq("user_id", actorId).eq("is_active", true).maybeSingle();
+  if (moderatorError && moderatorError.code !== "PGRST205") return reply(503, { error: "moderator_authorization_unavailable" }, origin);
+  if (!owner && !moderator) return reply(403, { error: "owner_required" }, origin);
+  const isOwner = Boolean(owner);
+  const { data: actorScopes } = moderator
+    ? await admin.from("admin_panel_moderator_scopes").select("section_key,can_view,can_edit,can_create,can_moderate,can_reports").eq("user_id", actorId).limit(20)
+    : { data: [] };
+  const can = (section: string, permission: string) => isOwner || Boolean((actorScopes || []).some((scope) => {
+    if (scope.section_key !== section) return false;
+    if (permission === "view") return scope.can_view || scope.can_edit || scope.can_create || scope.can_moderate || scope.can_reports;
+    return scope[`can_${permission}`] === true;
+  }));
+  const requireOwner = () => isOwner ? null : reply(403, { error: "owner_required" }, origin);
+  const requireScope = (section: string, permission: string) => can(section, permission) ? null : reply(403, { error: "admin_scope_required", section, permission }, origin);
 
   let body: Record<string, unknown>;
   try {
@@ -84,8 +98,10 @@ Deno.serve(async (request: Request) => {
     const categoryTable = (kind: string) => kind === "reel" ? "reel_categories" : "video_categories";
     const storageBucket = (kind: string) => kind === "reel" ? "iqzodiac-media" : "iqzodiac-video-library";
     const mediaId = cleanText(body.media_id, 36);
+    const mediaSection = mediaKind === "reel" ? "reels" : "videos";
 
     if (action === "list_categories") {
+      const denied = requireScope(mediaSection, "view"); if (denied) return denied;
       if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
       const { data: categories, error } = await admin.from(categoryTable(mediaKind))
         .select("id,slug,name_en,name_ar,is_active,sort_order")
@@ -95,6 +111,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "create_category") {
+      const denied = requireScope(mediaSection, "create"); if (denied) return denied;
       if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
       const nameEn = cleanText(body.name_en, 80);
       const nameAr = cleanText(body.name_ar, 80);
@@ -110,6 +127,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "update_category") {
+      const denied = requireScope(mediaSection, "edit"); if (denied) return denied;
       if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
       const categoryId = cleanText(body.category_id, 36);
       const nameEn = cleanText(body.name_en, 80);
@@ -126,6 +144,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "list_media") {
+      const denied = requireScope(mediaSection, "view"); if (denied) return denied;
       if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
       const page = Math.max(1, Math.min(10_000, Math.trunc(Number(body.page) || 1)));
       const perPage = Math.max(1, Math.min(50, Math.trunc(Number(body.per_page) || 20)));
@@ -190,6 +209,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "add_media") {
+      const denied = requireScope(mediaSection, "create"); if (denied) return denied;
       if (!isMediaKind) return reply(400, { error: "invalid_media_type" }, origin);
       const storagePath = cleanText(body.storage_path, 500);
       const expectedPrefix = mediaKind === "reel" ? `${actorId}/reels/` : `${actorId}/uploads/`;
@@ -237,6 +257,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "set_category") {
+      const denied = requireScope(mediaSection, "edit"); if (denied) return denied;
       if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
       const categoryId = body.category_id === null || body.category_id === "" ? null : cleanText(body.category_id, 36);
       if (categoryId) {
@@ -254,6 +275,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "delete_media") {
+      const denied = requireScope(mediaSection, "moderate"); if (denied) return denied;
       if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
       const pathColumn = mediaKind === "reel" ? "media_path" : "storage_path";
       const { data: target, error: targetError } = await admin.from(mediaTable(mediaKind)).select(`id,${pathColumn}`)
@@ -273,6 +295,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "warn_media") {
+      const denied = requireScope(mediaSection, "reports"); if (denied) return denied;
       if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
       const message = cleanText(body.message, 450);
       if (!message) return reply(400, { error: "warning_message_required" }, origin);
@@ -305,6 +328,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "list") {
+      const denied = requireOwner(); if (denied) return denied;
       const page = Math.max(1, Math.min(10_000, Math.trunc(Number(body.page) || 1)));
       const perPage = Math.max(1, Math.min(100, Math.trunc(Number(body.per_page) || 50)));
       const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
@@ -331,6 +355,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "invite") {
+      const denied = requireOwner(); if (denied) return denied;
       const email = cleanText(body.email, 254).toLowerCase();
       const firstName = cleanText(body.first_name, 80);
       const lastName = cleanText(body.last_name, 80);
@@ -344,6 +369,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "reset_password") {
+      const denied = requireOwner(); if (denied) return denied;
       const userId = cleanText(body.user_id, 36);
       if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
       if (await isOwnerTarget(userId)) return reply(403, { error: "owner_account_protected" }, origin);
@@ -358,6 +384,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "update") {
+      const denied = requireOwner(); if (denied) return denied;
       const userId = cleanText(body.user_id, 36);
       if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
       if (await isOwnerTarget(userId)) return reply(403, { error: "owner_account_protected" }, origin);
@@ -404,6 +431,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "set_ban") {
+      const denied = requireOwner(); if (denied) return denied;
       const userId = cleanText(body.user_id, 36);
       const banned = body.banned === true;
       if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
@@ -415,6 +443,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "delete") {
+      const denied = requireOwner(); if (denied) return denied;
       const userId = cleanText(body.user_id, 36);
       const confirmationEmail = cleanText(body.confirm_email, 254).toLowerCase();
       if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);

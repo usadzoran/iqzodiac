@@ -40,11 +40,17 @@ Deno.serve(async (req: Request) => {
   const db = createClient(url, key, { auth: { persistSession: false } });
   const { data: owner, error: ownerError } = await db.from("salon_owner_roles").select("user_id").eq("user_id", userData.user.id).eq("role", "owner").maybeSingle();
   if (ownerError) return reply(503, { error: "owner_authorization_unavailable" }, origin);
-  if (!owner) return reply(403, { error: "owner_required" }, origin);
+  const { data: moderator, error: moderatorError } = await db.from("admin_panel_moderators").select("user_id").eq("user_id", userData.user.id).eq("is_active", true).maybeSingle();
+  if (moderatorError && moderatorError.code !== "PGRST205") return reply(503, { error: "moderator_authorization_unavailable" }, origin);
+  if (!owner && !moderator) return reply(403, { error: "owner_required" }, origin);
+  const { data: scope } = moderator ? await db.from("admin_panel_moderator_scopes").select("can_view,can_edit,can_create,can_moderate,can_reports").eq("user_id", userData.user.id).eq("section_key", "news").maybeSingle() : { data: null };
+  const can = (permission: string) => Boolean(owner) || Boolean(scope && (permission === "view" ? scope.can_view || scope.can_edit || scope.can_create || scope.can_moderate || scope.can_reports : scope[`can_${permission}`]));
+  const denied = (permission: string) => can(permission) ? null : reply(403, { error: "admin_scope_required", section: "news", permission }, origin);
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return reply(400, { error: "invalid_json" }, origin); }
   try {
     if (b.action === "list") {
+      const block = denied("view"); if (block) return block;
       const [{ data: articles, error }, { data: categories, error: ce }] = await Promise.all([
         db.from("news_articles").select("id,category_id,title,summary,body,source_type,source_url,source_name,image_url,is_published,published_at,view_count,created_at").order("created_at", { ascending: false }).limit(1000),
         db.from("news_categories").select("id,slug,name_en,name_ar,is_active,sort_order").order("sort_order").limit(100),
@@ -53,6 +59,7 @@ Deno.serve(async (req: Request) => {
       return reply(200, { ok: true, articles: articles || [], categories: categories || [] }, origin);
     }
     if (b.action === "save_article") {
+      const block = denied(b.id ? "edit" : "create"); if (block) return block;
       const row = { category_id: text(b.category_id, 36) || null, title: text(b.title, 240), summary: text(b.summary, 1200), body: text(b.body, 30000), source_type: ["api", "url", "text"].includes(String(b.source_type)) ? b.source_type : "text", source_url: text(b.source_url, 2000) || null, source_name: text(b.source_name, 120), image_url: text(b.image_url, 2000) || null, is_published: b.is_published === true, published_at: b.is_published === true ? (text(b.published_at, 40) || new Date().toISOString()) : null, updated_at: new Date().toISOString() };
       if (!row.title) return reply(400, { error: "title_required" }, origin);
       if (row.source_url) await safeUrl(row.source_url);
@@ -67,11 +74,13 @@ Deno.serve(async (req: Request) => {
       return reply(200, { ok: true }, origin);
     }
     if (b.action === "delete_article") {
+      const block = denied("moderate"); if (block) return block;
       const { error } = await db.from("news_articles").delete().eq("id", text(b.id, 36));
       if (error) return reply(502, { error: "news_delete_failed" }, origin);
       return reply(200, { ok: true }, origin);
     }
     if (b.action === "save_category") {
+      const block = denied(b.id ? "edit" : "create"); if (block) return block;
       const en = text(b.name_en, 80), ar = text(b.name_ar, 80), order = Math.max(0, Math.min(10000, Math.trunc(Number(b.sort_order) || 0)));
       if (!en || !ar) return reply(400, { error: "category_name_required" }, origin);
       if (b.id) {
@@ -85,6 +94,7 @@ Deno.serve(async (req: Request) => {
       return reply(200, { ok: true }, origin);
     }
     if (b.action === "import") {
+      const block = denied("create"); if (block) return block;
       let current = await safeUrl(text(b.url, 2000)), response: Response | null = null;
       const timeout = AbortSignal.timeout(12000);
       for (let i = 0; i <= 3; i++) {
