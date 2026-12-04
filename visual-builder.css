@@ -11,3 +11,5 @@
 .vb-builder-button-needs-link{outline:2px solid #f59e0b!important;outline-offset:2px}
 
 .vb-element-tree-node{display:grid;gap:2px}.vb-element-item{padding-right:calc(9px + (var(--vb-depth,0) * 12px));position:relative}.vb-tree-toggle{border:0;background:transparent;color:#7dd3fc;cursor:pointer;width:18px;padding:0}.vb-tree-spacer{width:18px}.vb-element-item .vb-element-select{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb-element-item[data-vb-protected="true"]{opacity:.75}
+
+.vb-canvas{position:relative}.vb-canvas-dropzone{position:absolute;inset:12px;z-index:5;display:grid;place-content:center;gap:6px;text-align:center;border:2px dashed #67e8f9;border-radius:16px;background:rgba(8,25,45,.86);color:#e0f2fe;pointer-events:auto}.vb-canvas-dropzone span{font-size:12px;color:#a5f3fc}.vb-canvas-dropzone[hidden]{display:none}
