@@ -86,8 +86,9 @@
       else { const heading=document.createElement('strong'); heading.textContent=title; block.append(heading); if(text){const paragraph=document.createElement('p');paragraph.textContent=text;block.append(paragraph);} }
       return block;
     };
-    const appendChildren = (parentNode, parentId) => { (byParent.get(parentId) || []).forEach((item) => { const block=make(item); if (!block) return; parentNode.append(block); appendChildren(block, item.id); }); };
-    appendChildren(mount, '');
+    const isProtectedMount = (node) => node && node.closest(protectedSelector);
+    const appendTree = (item, parentNode) => { const block=make(item); if (!block) return; parentNode.append(block); (byParent.get(item.id) || []).forEach((child) => appendTree(child, block)); };
+    (byParent.get('') || []).forEach((item) => { let target=mount; if(item.mountKey){ try { const candidate=document.querySelector(`[data-vb-key=\"${CSS.escape(String(item.mountKey))}\"]`); if(candidate && !isProtectedMount(candidate)) target=candidate; } catch { /* fall back to the page main mount */ } } appendTree(item,target); });
   };
   const apply = (payload, preview = false) => {
     if (!payload || typeof payload !== 'object') return;
