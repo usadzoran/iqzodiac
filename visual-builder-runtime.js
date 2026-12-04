@@ -70,8 +70,9 @@
     if (!mount) return;
     const valid = elements.filter((item) => item && typeof item === 'object' && item.id && item.type);
     const byParent = new Map();
-    valid.forEach((item) => { const key = item.parentId || ''; if (!byParent.has(key)) byParent.set(key, []); byParent.get(key).push(item); });
+    valid.forEach((item) => { if (item.hidden === true) return; const key = item.parentId || ''; if (!byParent.has(key)) byParent.set(key, []); byParent.get(key).push(item); });
     const make = (item) => {
+      if (item.hidden === true) return null;
       const block = document.createElement(['heading','text'].includes(item.type) ? (item.type === 'heading' ? 'h2' : 'p') : item.type === 'button' ? 'div' : 'section');
       block.dataset.vbInserted = 'true'; block.dataset.vbKey = safeKey(item.id); block.className = `vb-inserted vb-inserted-${safeKey(item.type)}`;
       const styles = item.styles && typeof item.styles === 'object' ? item.styles : {};
@@ -85,7 +86,7 @@
       else { const heading=document.createElement('strong'); heading.textContent=title; block.append(heading); if(text){const paragraph=document.createElement('p');paragraph.textContent=text;block.append(paragraph);} }
       return block;
     };
-    const appendChildren = (parentNode, parentId) => { (byParent.get(parentId) || []).forEach((item) => { const block=make(item); parentNode.append(block); appendChildren(block, item.id); }); };
+    const appendChildren = (parentNode, parentId) => { (byParent.get(parentId) || []).forEach((item) => { const block=make(item); if (!block) return; parentNode.append(block); appendChildren(block, item.id); }); };
     appendChildren(mount, '');
   };
   const apply = (payload, preview = false) => {
