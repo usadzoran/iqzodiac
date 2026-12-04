@@ -103,6 +103,8 @@
   const protectedSelector = '[data-dynamic-component], .live-room, .audio-room, .audio-room-card, .room-card, .site-nav, footer, .livekit-live-button, .room-join-button, .room-manage-button';
   const postSelection = (node) => {
     if (!window.parent || window.parent === window || !node) return;
+    document.querySelectorAll('[data-vb-selected="true"]').forEach((selected) => { selected.dataset.vbSelected='false'; selected.style.outline=''; });
+    node.dataset.vbSelected='true'; node.style.outline='2px solid #38bdf8'; node.style.outlineOffset='2px';
     const protectedNode = node.closest(protectedSelector);
     window.parent.postMessage({
       type: 'iqzodiac-vb-select',
