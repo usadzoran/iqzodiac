@@ -68,46 +68,25 @@
     if (!Array.isArray(elements)) return;
     const mount = document.querySelector('main') || document.querySelector('[role="main"]') || body;
     if (!mount) return;
-    elements.forEach((item) => {
-      if (!item || typeof item !== 'object' || !item.id || !item.type) return;
-      const block = document.createElement('section');
-      block.dataset.vbInserted = 'true';
-      block.dataset.vbKey = safeKey(item.id);
-      block.className = `vb-inserted vb-inserted-${safeKey(item.type)}`;
+    const valid = elements.filter((item) => item && typeof item === 'object' && item.id && item.type);
+    const byParent = new Map();
+    valid.forEach((item) => { const key = item.parentId || ''; if (!byParent.has(key)) byParent.set(key, []); byParent.get(key).push(item); });
+    const make = (item) => {
+      const block = document.createElement(['heading','text'].includes(item.type) ? (item.type === 'heading' ? 'h2' : 'p') : item.type === 'button' ? 'div' : 'section');
+      block.dataset.vbInserted = 'true'; block.dataset.vbKey = safeKey(item.id); block.className = `vb-inserted vb-inserted-${safeKey(item.type)}`;
       const styles = item.styles && typeof item.styles === 'object' ? item.styles : {};
-      for (const [property, value] of Object.entries(styles)) { if (/^(color|backgroundColor|fontSize|fontWeight|lineHeight|textAlign|borderRadius|padding|margin|display|width|maxWidth|minHeight|opacity|height)$/.test(property)) block.style[property] = String(value).slice(0, 120); }
-      const title = document.createElement('strong');
-      title.textContent = String(item.title || item.type).slice(0, 160);
-      const text = document.createElement('p');
-      text.textContent = String(item.text || '').slice(0, 2000);
-      if (item.type === 'image') {
-        const imageUrl = safeUrl(item.image);
-        if (!imageUrl) return;
-        const image = document.createElement('img');
-        image.src = imageUrl; image.alt = title.textContent; image.loading = 'lazy';
-        block.append(image, text);
-      } else if (item.type === 'button') {
-        const href = safeUrl(item.href);
-        const link = href ? document.createElement('a') : document.createElement('button');
-        link.className = 'button vb-builder-button';
-        link.textContent = title.textContent || 'زر';
-        if (href) {
-          link.href = href;
-          link.target = item.target === '_blank' ? '_blank' : '_self';
-          if (link.target === '_blank') link.rel = 'noopener noreferrer';
-        } else {
-          link.type = 'button';
-          link.title = 'أضف رابطًا من Inspector لتفعيل هذا الزر';
-          link.addEventListener('click', () => link.classList.add('vb-builder-button-needs-link'));
-        }
-        block.append(link);
-        if (text.textContent) block.append(text);
-      } else {
-        block.append(title);
-        if (text.textContent) block.append(text);
-      }
-      const parentId=safeKey(item.parentId); const parent=parentId ? mount.querySelector(`[data-vb-inserted=\"true\"][data-vb-key=\"${parentId}\"]`) : null; (parent || mount).append(block);
-    });
+      for (const [property, value] of Object.entries(styles)) { if (/^(color|backgroundColor|fontSize|fontWeight|lineHeight|textAlign|borderRadius|padding|margin|display|width|maxWidth|minHeight|opacity|height|gap|flexDirection|boxShadow|border|objectFit)$/ .test(property)) block.style[property] = String(value).slice(0, 160); }
+      const title = String(item.title || item.type).slice(0, 160); const text = String(item.text || '').slice(0, 2000);
+      if (item.type === 'image') { const imageUrl = safeUrl(item.image); if (imageUrl) { const image = document.createElement('img'); image.src=imageUrl; image.alt=title; image.loading='lazy'; image.style.maxWidth='100%'; block.append(image); } if(text) { const caption=document.createElement('p'); caption.textContent=text; block.append(caption); } }
+      else if (item.type === 'video') { const video=document.createElement('video'); video.controls=true; video.preload='metadata'; const source=safeUrl(item.image||item.href); if(source){video.src=source;video.style.maxWidth='100%';block.append(video);} if(text){const caption=document.createElement('p');caption.textContent=text;block.append(caption);} }
+      else if (item.type === 'button') { const href=safeUrl(item.href); const link=href?document.createElement('a'):document.createElement('button'); link.className='button vb-builder-button'; link.textContent=title||'زر'; if(href){link.href=href;link.target=item.target==='_blank'?'_blank':'_self';if(link.target==='_blank')link.rel='noopener noreferrer';}else{link.type='button';link.title='أضف رابطًا من Inspector لتفعيل هذا الزر';link.addEventListener('click',()=>link.classList.add('vb-builder-button-needs-link'));} block.append(link); if(text){const caption=document.createElement('p');caption.textContent=text;block.append(caption);} }
+      else if (item.type === 'divider') block.innerHTML='<hr aria-hidden="true">';
+      else if (item.type === 'spacer') block.style.minHeight=styles.minHeight||'32px';
+      else { const heading=document.createElement('strong'); heading.textContent=title; block.append(heading); if(text){const paragraph=document.createElement('p');paragraph.textContent=text;block.append(paragraph);} }
+      return block;
+    };
+    const appendChildren = (parentNode, parentId) => { (byParent.get(parentId) || []).forEach((item) => { const block=make(item); parentNode.append(block); appendChildren(block, item.id); }); };
+    appendChildren(mount, '');
   };
   const apply = (payload, preview = false) => {
     if (!payload || typeof payload !== 'object') return;
