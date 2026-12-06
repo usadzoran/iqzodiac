@@ -1,0 +1,17 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('#admin-referrals');
+  if (!root) return;
+  const form = document.querySelector('#referral-admin-form');
+  const grid = document.querySelector('#referral-admin-scopes');
+  const status = document.querySelector('#referral-admin-status');
+  const table = document.querySelector('#referral-admin-table');
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const date = (v) => v ? new Intl.DateTimeFormat('ar', { dateStyle:'medium', timeStyle:'short' }).format(new Date(v)) : '—';
+  const scopes = () => [...grid.querySelectorAll('input:checked')].map((input) => ({ section_key: input.dataset.section, permission_key: input.dataset.permission }));
+  const renderSections = (rows) => { grid.innerHTML = rows.map((row) => `<label class="admin-check referral-scope-option"><input type="checkbox" data-section="${esc(row.key)}" data-permission="view"> ${esc(row.name_ar)} <small>${esc(row.name_en)}</small></label>`).join(''); };
+  const load = async () => { const { data, error } = await window.IQZodiacSupabase.ready.then((client) => client.rpc('iqzodiac_admin_list_referral_links')); if (error) throw error; table.innerHTML = data?.length ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الرابط</th><th>الحالة</th><th>التسجيلات</th><th>الانتهاء</th><th>الأقسام</th></tr></thead><tbody>${data.map((row) => `<tr><td><strong>${esc(row.label)}</strong><div class="muted">${esc(row.owner_email || 'Campaign link')}</div><code>${esc(row.id.slice(0,8))}…</code></td><td>${esc(row.status)}</td><td>${row.signup_count}${row.max_signups ? ` / ${row.max_signups}` : ''}</td><td>${esc(date(row.expires_at))}</td><td>${esc((row.scopes || []).map((s) => s.section_key).join('، ') || 'No access snapshot')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="admin-empty">لا توجد روابط إحالة بعد.</p>'; };
+  form.addEventListener('submit', async (event) => { event.preventDefault(); const button = form.querySelector('[type=submit]'); button.disabled = true; status.textContent = 'جارٍ إنشاء الرابط والتحقق الخادمي…'; const values = Object.fromEntries(new FormData(form).entries()); const max = values.max_signups ? Number(values.max_signups) : null; try { const client = await window.IQZodiacSupabase.ready; const { data, error } = await client.rpc('iqzodiac_admin_create_referral_link', { p_label: values.label, p_owner_email: values.owner_email || null, p_max_signups: max, p_expires_at: values.expires_at ? new Date(values.expires_at).toISOString() : null, p_scopes: scopes() }); if (error) throw error; status.textContent = `تم إنشاء الرابط: ${new URL('./signup.html?ref=' + encodeURIComponent(data.token), window.location.href).href}`; form.reset(); await load(); } catch (error) { status.textContent = error.message || 'تعذر إنشاء رابط الإحالة.'; } finally { button.disabled = false; } });
+  const start = async (ready) => { if (!ready || window.IQZodiacAdmin.access?.role !== 'owner') return; root.hidden = false; try { const client = await window.IQZodiacSupabase.ready; const { data, error } = await client.rpc('iqzodiac_admin_list_referral_sections'); if (error) throw error; renderSections(data || []); await load(); } catch (error) { status.textContent = error.message || 'تعذر تحميل الإحالات.'; } };
+  window.IQZodiacAdmin?.ready?.then(start);
+})();

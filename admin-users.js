@@ -240,6 +240,7 @@
       if (panelError || !panelAccess || !['owner', 'moderator'].includes(panelAccess.role)) throw new Error('هذا الحساب لا يملك صلاحية لوحة الإدارة.');
       access = panelAccess;
       const allowedSections = new Set(Object.entries(access.sections || {}).filter(([, permissions]) => Object.values(permissions || {}).some(Boolean)).map(([section]) => section));
+      if (access.role === 'owner') allowedSections.add('referrals');
       document.querySelectorAll('[data-admin-tab], [data-admin-section]').forEach((node) => {
         const key = node.dataset.adminTab || node.dataset.adminSection;
         node.hidden = key === 'users' ? access.role !== 'owner' : !allowedSections.has(key);

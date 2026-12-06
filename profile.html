@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./profile-body3d.css?v=body3d-compact-20261124" />
     <link rel="stylesheet" href="./ad-runtime.css?v=ads-all-pages-20261122" />
   <link rel="stylesheet" href="./site-menus.css?v=sections-menus-20261124" />
+  <link rel="stylesheet" href="./referral.css?v=referral-20261206" />
 </head>
   <body class="profile-page has-site-nav" data-ad-section="profile" data-site-location="profile">
     <div class="aurora aurora-one" aria-hidden="true"></div>
@@ -209,6 +210,20 @@
         <div class="reel-collection-panel" data-reel-collection-panel="liked" role="tabpanel" hidden><div id="liked-reels-grid" class="reel-collection-grid"></div></div>
       </section>
 
+      <section class="profile-card referral-card" id="referral-card" aria-labelledby="referral-title">
+        <div class="referral-copy">
+          <p class="card-kicker">07 / Invite Friends</p>
+          <h2 id="referral-title">Invite friends to your orbit</h2>
+          <p class="section-intro">Share your personal link. Access permissions are controlled and snapshotted by the site owner; you cannot change them from here.</p>
+          <div class="referral-meta"><span><strong id="referral-count">0</strong>Confirmed signups</span></div>
+          <div class="referral-link-row"><input id="referral-link" type="text" readonly aria-label="Your referral link" placeholder="Loading your referral link…" /><button class="button button-secondary" id="referral-copy" type="button">Copy</button></div>
+          <div class="referral-actions"><button class="button button-primary" id="referral-share" type="button">Share link <span class="button-arrow">↗</span></button></div>
+          <p class="referral-status" id="referral-status" role="status" aria-live="polite"></p>
+          <ul class="referral-invitees" id="referral-invitees" aria-label="Invited members"><li class="referral-empty">Loading invitations…</li></ul>
+        </div>
+        <div class="referral-qr-wrap"><canvas id="referral-qr" width="180" height="180" aria-label="Referral QR code"></canvas></div>
+      </section>
+
       <section class="profile-card profile-wallet-card" id="coin-wallet" aria-labelledby="profile-wallet-title" data-i18n-skip>
         <div class="card-heading">
           <div>
@@ -320,13 +335,13 @@
   <a href="./profile.html" aria-current="page"><span class="nav-glyph" aria-hidden="true">◍</span><span data-menu-key="profile">Profile</span></a>
 </nav>
     <div class="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-icon" aria-hidden="true">✦</span><span class="toast-message"></span></div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="./supabase-client.js" defer></script><script src="./auth-guard.js" defer></script><script src="./auth-ui.js?v=profile-logout-20261117" defer></script><script src="./notification-routing.js?v=20261108-deeplinks" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script><script src="./supabase-client.js" defer></script><script src="./auth-guard.js" defer></script><script src="./auth-ui.js?v=profile-logout-20261117" defer></script><script src="./notification-routing.js?v=20261108-deeplinks" defer></script>
     <script src="./i18n-data.js?v=body3d-i18n-20261114" defer></script>
     <script src="./language.js?v=menu-videos-20261124" defer></script>
     <script src="./location-data.js" defer></script>
     <script src="./privacy-core.js?v=gallery-verified-20261112" defer></script>
     <script src="./profile.js?v=body3d-overview-20261114" defer></script><script src="./social-profile.js?v=feed-friends-20261126" defer></script><script src="./profile-body3d-data.js?v=body3d-upload-limit-20261124" defer></script><script src="./body3d-viewer.js?v=body3d-controls-20261114" defer></script><script src="./profile-body3d.js?v=body3d-compress-20261124" defer></script><script src="./reel-collections.js?v=reel-saves-download-20261110" defer></script>
-    <script src="./profile-wallet.js?v=coins-gifts-profile-20261106" defer></script>
+    <script src="./profile-wallet.js?v=coins-gifts-profile-20261106" defer></script><script src="./referral.js?v=referral-20261206" defer></script>
       <script src="./nav-performance.js" defer></script>
     <script src="./ad-runtime.js?v=ads-click-redirect-20261122" defer></script>
 

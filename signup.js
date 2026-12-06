@@ -21,6 +21,17 @@ const authMessage = (error) => {
   return error?.message || 'Account creation failed. Please try again.';
 };
 
+const referralToken = () => {
+  const fromUrl = new URLSearchParams(window.location.search).get('ref');
+  if (fromUrl) { try { sessionStorage.setItem('iqzodiac-referral-token', fromUrl); } catch { /* Continue without client storage. */ } return fromUrl; }
+  try { return sessionStorage.getItem('iqzodiac-referral-token') || ''; } catch { return ''; }
+};
+
+const finalizeReferral = async (client, token) => {
+  if (!client || !token) return;
+  try { await client.rpc('iqzodiac_finalize_referral', { p_token: token }); sessionStorage.removeItem('iqzodiac-referral-token'); } catch (error) { console.warn('Referral attribution deferred.', error); }
+};
+
 const createPseudonym = () => {
   const roots = ['Nova', 'Luna', 'Orion', 'Astra', 'Echo', 'Comet', 'Sage', 'River', 'Sol', 'Lyra'];
   const bytes = new Uint8Array(3);
@@ -136,6 +147,7 @@ form.addEventListener('submit', async (event) => {
   button.querySelector('span').textContent = 'Creating…';
   try {
     const client = await window.IQZodiacSupabase.ready;
+    const token = referralToken();
     const firstName = document.querySelector('#first-name').value.trim();
     const lastName = document.querySelector('#last-name').value.trim();
     const country = countryInput.options[countryInput.selectedIndex]?.textContent.trim() || '';
@@ -154,6 +166,7 @@ form.addEventListener('submit', async (event) => {
     try { window.localStorage.setItem('iqzodiac-language', preferredLanguage); } catch { /* Keep account creation working if storage is unavailable. */ }
     const profilePhoto = document.querySelector('#profile-photo').files?.[0];
     if (data.session && data.user && profilePhoto) { try { await saveProfilePhoto(client, data.user, profilePhoto); } catch (photoError) { console.warn('Profile photo upload deferred.', photoError); } }
+    if (data.session) await finalizeReferral(client, token);
     if (!data.session) {
       showToast('Account created. Check your email and click the confirmation link before logging in.');
       window.setTimeout(() => window.location.assign('./login.html?confirmed=1'), 1800);
