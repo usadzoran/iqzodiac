@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
   <link rel="stylesheet" href="./admin-users.css?v=admin-users-rebuild-20261207" />
+  <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
 </head>
 <body class="admin-users-page">
   <div class="aurora aurora-one" aria-hidden="true"></div>
@@ -30,10 +31,15 @@
       </div>
     </header>
 
+    <nav class="admin-main-tabs" aria-label="أقسام لوحة الإدارة">
+      <button class="admin-main-tab is-active" type="button" data-admin-view="users">المستخدمون</button>
+      <button class="admin-main-tab" type="button" data-admin-view="design">تصميم الموقع</button>
+    </nav>
+
     <section id="admin-error" class="admin-alert admin-alert-error" role="alert" hidden></section>
     <section id="admin-loading" class="admin-card admin-loading">جارٍ التحقق من صلاحية الإدارة وتحميل المستخدمين…</section>
 
-    <section id="admin-content" hidden>
+    <section id="admin-content" data-admin-view-panel="users" hidden>
       <div class="admin-summary-row">
         <article class="admin-card admin-stat"><span>المستخدمون في الصفحة</span><strong id="users-count">0</strong></article>
         <article class="admin-card admin-stat"><span>الحسابات المؤكدة</span><strong id="confirmed-count">0</strong></article>
@@ -68,6 +74,33 @@
         </div>
         <div id="users-empty" class="admin-empty" hidden>لا توجد نتائج مطابقة.</div>
         <div class="admin-pagination"><button class="admin-button" id="users-prev" type="button" disabled>السابق</button><span id="users-page-number">الصفحة 1</span><button class="admin-button" id="users-next" type="button" disabled>التالي</button></div>
+      </section>
+    </section>
+
+    <section id="design-content" data-admin-view-panel="design" hidden>
+      <section class="admin-card builder-intro">
+        <div><p class="admin-kicker">VISUAL SITE DESIGNER</p><h2>تحكم كامل في شكل الموقع</h2><p>اختر صفحة، اضغط على أي عنصر في المعاينة، ثم غيّر الاسم أو اللون أو الحجم. يمكنك إضافة قسم أو زر أو نص وحفظه كمسودة قبل النشر.</p></div>
+        <div class="builder-actions"><button class="admin-button" id="builder-undo" type="button">تراجع</button><button class="admin-button" id="builder-redo" type="button">إعادة</button><button class="admin-button" id="builder-save" type="button">حفظ المسودة</button><button class="admin-button admin-button-primary" id="builder-publish" type="button">نشر التعديلات</button></div>
+      </section>
+      <div class="builder-status" id="builder-status" role="status" aria-live="polite">اختر صفحة للبدء.</div>
+      <section class="builder-layout">
+        <aside class="admin-card builder-sidebar">
+          <label class="builder-label" for="builder-page">الصفحة</label>
+          <select id="builder-page" class="builder-select"></select>
+          <div class="builder-page-state" id="builder-page-state"></div>
+          <h3>إضافة عنصر</h3>
+          <div class="builder-add-grid"><button type="button" data-builder-add="section">قسم</button><button type="button" data-builder-add="button">زر</button><button type="button" data-builder-add="heading">عنوان</button><button type="button" data-builder-add="text">نص</button><button type="button" data-builder-add="image">صورة</button><button type="button" data-builder-add="spacer">مسافة</button></div>
+          <p class="builder-help">حدّد عنصرًا في المعاينة أولًا، ثم أضف عنصرًا داخله. في الهاتف استخدم زر الإضافة بدل السحب.</p>
+        </aside>
+        <section class="admin-card builder-preview-card">
+          <div class="builder-preview-toolbar"><span>المعاينة المباشرة</span><div><button type="button" class="builder-device is-active" data-builder-device="desktop">كمبيوتر</button><button type="button" class="builder-device" data-builder-device="tablet">تابلت</button><button type="button" class="builder-device" data-builder-device="mobile">هاتف</button></div></div>
+          <div id="builder-preview" class="builder-preview"><div class="builder-preview-empty">اختر صفحة لعرض المعاينة.</div><iframe id="builder-frame" title="معاينة الموقع" hidden></iframe></div>
+        </section>
+        <aside class="admin-card builder-inspector">
+          <div class="builder-inspector-heading"><div><p class="admin-kicker">INSPECTOR</p><h3>خصائص العنصر</h3></div><span id="builder-selected-label">لا يوجد تحديد</span></div>
+          <div id="builder-inspector-body" class="builder-inspector-body"><p class="builder-help">اضغط على عنصر في المعاينة لتعديل خصائصه.</p></div>
+          <details class="builder-code"><summary>CSS مخصص للصفحة</summary><textarea id="builder-css" spellcheck="false" placeholder="مثال: .hero { padding: 40px; }"></textarea></details>
+        </aside>
       </section>
     </section>
   </main>
@@ -112,5 +145,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
+  <script src="./site-builder.js?v=site-builder-20261207"></script>
 </body>
 </html>
