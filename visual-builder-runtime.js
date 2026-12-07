@@ -28,6 +28,7 @@
       document.querySelectorAll(selector).forEach((node, index) => {
         if (!node.dataset.vbKey) node.dataset.vbKey = `${type}-${index + 1}`;
         node.dataset.vbType = type;
+        if (window.top !== window.self) node.setAttribute('draggable', 'true');
       });
     }
   };
@@ -138,11 +139,41 @@
     if (!node) return;
     event.preventDefault(); event.stopPropagation(); postSelection(node);
   };
+  const beginDrag = (event) => {
+    const node = event.target.closest?.('[data-vb-key]');
+    if (!node || node.closest(protectedSelector)) { event.preventDefault(); return; }
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', node.dataset.vbKey || '');
+    node.dataset.vbDragging = 'true';
+  };
+  const endDrag = (event) => { const node = event.target.closest?.('[data-vb-key]'); if (node) delete node.dataset.vbDragging; };
+  const dragOver = (event) => {
+    const target = event.target.closest?.('[data-vb-key]');
+    if (!target || target.closest(protectedSelector)) return;
+    event.preventDefault(); event.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('[data-vb-drop-target="true"]').forEach((node) => { if (node !== target) delete node.dataset.vbDropTarget; });
+    target.dataset.vbDropTarget = 'true';
+  };
+  const drop = (event) => {
+    const target = event.target.closest?.('[data-vb-key]');
+    const sourceKey = event.dataTransfer?.getData('text/plain');
+    if (!target || !sourceKey || target.closest(protectedSelector) || sourceKey === target.dataset.vbKey) return;
+    event.preventDefault(); event.stopPropagation();
+    document.querySelectorAll('[data-vb-drop-target="true"], [data-vb-dragging="true"]').forEach((node) => { delete node.dataset.vbDropTarget; delete node.dataset.vbDragging; });
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type:'iqzodiac-vb-drop', sourceKey, targetKey:target.dataset.vbKey, targetType:target.dataset.vbType || target.tagName.toLowerCase() }, '*');
+  };
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || !event.data || event.data.type !== 'iqzodiac-vb-preview') return;
     apply({ config: event.data.config, css: event.data.css }, true);
   });
-  if (window.top !== window.self) { document.addEventListener('click', sendSelection, true); document.addEventListener('dblclick', beginInlineEdit, true); }
+  if (window.top !== window.self) {
+    document.addEventListener('click', sendSelection, true);
+    document.addEventListener('dblclick', beginInlineEdit, true);
+    document.addEventListener('dragstart', beginDrag, true);
+    document.addEventListener('dragend', endDrag, true);
+    document.addEventListener('dragover', dragOver, true);
+    document.addEventListener('drop', drop, true);
+  }
   const loadPublished = async () => {
     try {
       const client = window.IQZodiacSupabase ? await window.IQZodiacSupabase.ready : null;
