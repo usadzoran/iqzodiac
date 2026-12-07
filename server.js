@@ -26,7 +26,6 @@ const routeFiles = {
   '/signup': 'signup.html',
   '/login': 'login.html',
   '/account-password-recovery': 'account-password-recovery.html',
-  '/iqz-admin-login': 'iqz-admin-login.html',
   '/discover': 'discover.html',
   '/discovery-profile': 'discovery-profile.html',
   '/rooms': 'rooms.html',
@@ -43,7 +42,6 @@ const routeFiles = {
   '/gift-store': 'gift-store.html',
   '/wallet': 'wallet.html',
   '/youtube': 'youtube.html',
-  '/iqz-control-7f3a91c2': 'iqz-control-7f3a91c2.html',
 };
 const fetchText = (url) => new Promise((resolve, reject) => {
   const request = https.get(url, { headers: { 'User-Agent': 'IQZodiac Daily/1.0' } }, (res) => {
