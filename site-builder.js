@@ -37,7 +37,8 @@
   };
 
   const renderAll = (frame = true) => { renderState(); renderInspector(); if(frame) sendPreview(); };
-  const previewUrl = () => { const url=new URL(state.page.path,location.href); url.searchParams.set('vb_preview','1'); url.searchParams.set('vb_preview_ts',String(Date.now())); return url.href; };
+  const siteBaseUrl = () => new URL('./', location.href);
+  const previewUrl = () => { const pagePath=String(state.page.path||'').replace(/^\/+/, ''); const url=new URL(pagePath,siteBaseUrl()); url.searchParams.set('vb_preview','1'); url.searchParams.set('vb_preview_ts',String(Date.now())); return url.href; };
   const sendPreview = () => { const frame=$('#builder-frame'); if(!frame?.contentWindow) return; frame.contentWindow.postMessage({type:'iqzodiac-vb-preview',config:state.config,css:state.css},location.origin); };
   const loadPage = async () => {
     state.document=null; state.config=safeConfig({}); state.css=''; state.selected=null; state.dirty=false; state.undo=[]; state.redo=[]; $('#builder-frame').hidden=true; $('.builder-preview-empty').hidden=false; renderAll(false); status('جارٍ تحميل إعدادات الصفحة…');
