@@ -2,7 +2,7 @@
   'use strict';
 
   const $ = (selector) => document.querySelector(selector);
-  const state = { client: null, users: [], filtered: [], page: 1, perPage: 50, hasNext: false, selectedSuggestion: -1, loading: false };
+  const state = { client: null, users: [], filtered: [], page: 1, perPage: 50, hasNext: false, selectedSuggestion: -1, loading: false, access: null };
   const errorMessages = {
     unauthorized: 'انتهت الجلسة أو لم يتم تسجيل الدخول.',
     owner_required: 'هذه الصفحة متاحة لمالك الموقع فقط.',
@@ -215,7 +215,19 @@
   const start = async () => {
     try {
       state.client = await window.IQZodiacSupabase.ready;
-      $('#admin-loading').hidden = true; $('#admin-content').hidden = false; bind(); await loadUsers(1);
+      const { data: access, error: accessError } = await state.client.rpc('iqzodiac_my_admin_panel_access');
+      if (accessError) throw accessError;
+      state.access = access || { role: 'none', sections: {} };
+      $('#admin-loading').hidden = true; $('#admin-content').hidden = false; bind();
+      if (state.access.role !== 'owner') {
+        document.querySelector('[data-admin-view="users"]')?.remove();
+        const design = document.querySelector('[data-admin-view="design"]');
+        const canDesign = Boolean(state.access.sections?.['visual-builder']?.view || state.access.sections?.['visual-builder']?.edit || state.access.sections?.['visual-builder']?.create);
+        if (canDesign && design) { design.click(); }
+        else { showError('لا توجد أقسام مسموحة لهذا الحساب في لوحة الإدارة.'); }
+        return;
+      }
+      await loadUsers(1);
     } catch (error) { showError(explainError(error)); }
   };
 

@@ -34,6 +34,7 @@
     <nav class="admin-main-tabs" aria-label="أقسام لوحة الإدارة">
       <button class="admin-main-tab is-active" type="button" data-admin-view="users">المستخدمون</button>
       <button class="admin-main-tab" type="button" data-admin-view="design">تصميم الموقع</button>
+      <button class="admin-main-tab" id="moderators-tab" type="button" data-admin-view="moderators">المشرفون والصلاحيات</button>
     </nav>
 
     <section id="admin-error" class="admin-alert admin-alert-error" role="alert" hidden></section>
@@ -103,6 +104,24 @@
         </aside>
       </section>
     </section>
+
+    <section id="moderators-content" data-admin-view-panel="moderators" hidden>
+      <section class="admin-card builder-intro moderator-intro">
+        <div><p class="admin-kicker">TEAM ACCESS CONTROL</p><h2>توظيف مشرفي الأقسام</h2><p>امنح مستخدمًا مؤكدًا صلاحية قسم واحد أو عدة أقسام. يمكنك تحديد العرض والتعديل والإضافة والمراقبة ومعالجة البلاغات لكل قسم بشكل مستقل.</p></div>
+        <div class="builder-actions"><button class="admin-button" id="moderators-refresh" type="button">تحديث القائمة</button><button class="admin-button admin-button-primary" id="moderator-new" type="button">＋ مشرف جديد</button></div>
+      </section>
+      <div class="builder-status" id="moderators-status" role="status" aria-live="polite">اختر مستخدمًا مؤكدًا لمنحه الصلاحيات.</div>
+      <div class="admin-summary-row moderator-summary"><article class="admin-card admin-stat"><span>إجمالي المشرفين</span><strong id="moderators-count">0</strong></article><article class="admin-card admin-stat"><span>المشرفون النشطون</span><strong id="moderators-active-count">0</strong></article><article class="admin-card admin-stat"><span>الأقسام المتاحة</span><strong>4</strong></article></div>
+      <section class="admin-card moderator-editor">
+        <div class="moderator-editor-heading"><div><p class="admin-kicker">ACCESS POLICY</p><h3 id="moderator-form-title">توظيف مشرف جديد</h3><p id="moderator-form-help" class="dialog-help">أدخل بريد مستخدم موجود ومؤكد، ثم اختر القسم والصلاحيات.</p></div></div>
+        <form id="moderator-form">
+          <div class="moderator-form-line"><label class="moderator-email-field">بريد المستخدم المؤكد<input id="moderator-email" type="email" required placeholder="moderator@example.com" autocomplete="off"></label><label class="moderator-active-field"><input id="moderator-active" type="checkbox" checked> الحساب نشط</label></div>
+          <div id="moderator-permissions"></div>
+          <div class="dialog-actions"><button class="admin-button" id="moderator-cancel" type="button" hidden>إلغاء التعديل</button><button class="admin-button admin-button-primary" id="moderator-save" type="submit">توظيف ومنح الصلاحيات</button></div>
+        </form>
+      </section>
+      <section class="admin-card admin-table-card moderator-table-card"><div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>المشرف</th><th>الحالة</th><th>الأقسام المسموحة</th><th>الإجراءات</th></tr></thead><tbody id="moderators-table-body"></tbody></table></div><div id="moderators-empty" class="admin-empty" hidden>لا يوجد مشرفون مضافون بعد.</div></section>
+    </section>
   </main>
 
   <dialog id="user-edit-dialog" class="admin-dialog">
@@ -146,5 +165,6 @@
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
+  <script src="./admin-moderators.js?v=admin-moderators-20261207"></script>
 </body>
 </html>
