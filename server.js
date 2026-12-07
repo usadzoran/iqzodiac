@@ -26,6 +26,7 @@ const routeFiles = {
   '/signup': 'signup.html',
   '/login': 'login.html',
   '/account-password-recovery': 'account-password-recovery.html',
+  '/iqz-control-7f3a91c2': 'iqz-control-7f3a91c2.html',
   '/discover': 'discover.html',
   '/discovery-profile': 'discovery-profile.html',
   '/rooms': 'rooms.html',

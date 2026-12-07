@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="description" content="IQZodiac admin users" />
+  <title>IQZodiac — إدارة المستخدمين</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
+  <link rel="stylesheet" href="./admin-users.css?v=admin-users-rebuild-20261207" />
+</head>
+<body class="admin-users-page">
+  <div class="aurora aurora-one" aria-hidden="true"></div>
+  <div class="aurora aurora-two" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <main class="admin-users-shell">
+    <header class="admin-users-header">
+      <div>
+        <p class="admin-eyebrow"><span aria-hidden="true"></span> IQZODIAC · ADMIN</p>
+        <h1>إدارة <strong>المستخدمين</strong></h1>
+        <p class="admin-subtitle">عرض الحسابات وتعديلها وإضافة مستخدمين جدد من مساحة محمية.</p>
+      </div>
+      <div class="admin-header-actions">
+        <button class="admin-button" id="refresh-users" type="button">تحديث القائمة</button>
+        <a class="admin-button admin-button-muted" href="./home.html">العودة للموقع</a>
+      </div>
+    </header>
+
+    <section id="admin-error" class="admin-alert admin-alert-error" role="alert" hidden></section>
+    <section id="admin-loading" class="admin-card admin-loading">جارٍ التحقق من صلاحية الإدارة وتحميل المستخدمين…</section>
+
+    <section id="admin-content" hidden>
+      <div class="admin-summary-row">
+        <article class="admin-card admin-stat"><span>المستخدمون في الصفحة</span><strong id="users-count">0</strong></article>
+        <article class="admin-card admin-stat"><span>الحسابات المؤكدة</span><strong id="confirmed-count">0</strong></article>
+        <article class="admin-card admin-stat"><span>الحسابات الموقوفة</span><strong id="banned-count">0</strong></article>
+      </div>
+
+      <section class="admin-card admin-toolbar-card" aria-label="أدوات المستخدمين">
+        <div class="admin-toolbar-heading">
+          <div>
+            <p class="admin-kicker">USER DIRECTORY</p>
+            <h2>دليل المستخدمين</h2>
+          </div>
+          <button class="admin-button admin-button-primary" id="invite-open" type="button">＋ إضافة مستخدم</button>
+        </div>
+        <div class="admin-search-wrap">
+          <label for="user-search">البحث باسم المستخدم أو الاسم أو البريد الإلكتروني</label>
+          <div class="admin-search-line">
+            <input id="user-search" type="search" autocomplete="off" placeholder="اكتب الحرف الأول لعرض الاقتراحات…" aria-controls="user-suggestions" aria-autocomplete="list" />
+            <button class="admin-button" id="user-search-clear" type="button">مسح</button>
+          </div>
+          <div id="user-suggestions" class="user-suggestions" role="listbox" hidden></div>
+        </div>
+        <div class="admin-list-meta"><span id="users-status" role="status" aria-live="polite">جارٍ التحميل…</span><span>يمكنك اختيار مستخدم من الاقتراحات أو متابعة الكتابة لتصفية الجدول.</span></div>
+      </section>
+
+      <section class="admin-card admin-table-card">
+        <div class="admin-table-scroll">
+          <table class="admin-users-table">
+            <thead><tr><th>المستخدم</th><th>بيانات الحساب</th><th>الموقع</th><th>التأكيد والنشاط</th><th>تاريخ الإنشاء</th><th>الإجراءات</th></tr></thead>
+            <tbody id="users-table-body"></tbody>
+          </table>
+        </div>
+        <div id="users-empty" class="admin-empty" hidden>لا توجد نتائج مطابقة.</div>
+        <div class="admin-pagination"><button class="admin-button" id="users-prev" type="button" disabled>السابق</button><span id="users-page-number">الصفحة 1</span><button class="admin-button" id="users-next" type="button" disabled>التالي</button></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="user-edit-dialog" class="admin-dialog">
+    <form id="user-edit-form" method="dialog">
+      <div class="dialog-heading"><div><p class="admin-kicker">EDIT ACCOUNT</p><h2>تعديل المستخدم</h2></div><button class="dialog-close" type="button" data-close-dialog="user-edit-dialog">×</button></div>
+      <input id="edit-user-id" type="hidden" />
+      <div class="form-grid">
+        <label>البريد الإلكتروني<input id="edit-email" name="email" type="email" required /></label>
+        <label>اسم العرض<input id="edit-display-name" name="display_name" maxlength="80" required /></label>
+        <label>اسم المستخدم<input id="edit-handle" name="handle" maxlength="24" required /></label>
+        <label>الاسم الأول<input id="edit-first-name" name="first_name" maxlength="80" /></label>
+        <label>اسم العائلة<input id="edit-last-name" name="last_name" maxlength="80" /></label>
+        <label>العمر<input id="edit-age" name="age" type="number" min="18" max="120" /></label>
+        <label>الهاتف<input id="edit-phone" name="phone" maxlength="40" /></label>
+        <label>اللغة<select id="edit-language" name="preferred_language"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <label>الدولة<input id="edit-country" name="country" maxlength="100" /></label>
+        <label>المدينة<input id="edit-city" name="city" maxlength="100" /></label>
+        <label>بلد الميلاد<input id="edit-birth-country" name="birth_country" maxlength="100" /></label>
+        <label>مدينة الميلاد<input id="edit-birth-city" name="birth_city" maxlength="100" /></label>
+        <label>بلد الإقامة<input id="edit-residence-country" name="residence_country" maxlength="100" /></label>
+        <label>مدينة الإقامة<input id="edit-residence-city" name="residence_city" maxlength="100" /></label>
+      </div>
+      <p id="edit-status" class="dialog-status" role="status"></p>
+      <div class="dialog-actions"><button class="admin-button" type="button" data-close-dialog="user-edit-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">حفظ التعديلات</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="user-invite-dialog" class="admin-dialog admin-dialog-small">
+    <form id="user-invite-form" method="dialog">
+      <div class="dialog-heading"><div><p class="admin-kicker">NEW ACCOUNT</p><h2>إضافة مستخدم</h2></div><button class="dialog-close" type="button" data-close-dialog="user-invite-dialog">×</button></div>
+      <p class="dialog-help">سيُرسل Supabase رسالة دعوة إلى البريد الإلكتروني. لا يتم إنشاء كلمة مرور داخل اللوحة.</p>
+      <label>البريد الإلكتروني<input id="invite-email" name="email" type="email" required autocomplete="email" /></label>
+      <div class="form-grid form-grid-two"><label>الاسم الأول<input name="first_name" maxlength="80" /></label><label>اسم العائلة<input name="last_name" maxlength="80" /></label></div>
+      <p id="invite-status" class="dialog-status" role="status"></p>
+      <div class="dialog-actions"><button class="admin-button" type="button" data-close-dialog="user-invite-dialog">إلغاء</button><button class="admin-button admin-button-primary" type="submit">إرسال الدعوة</button></div>
+    </form>
+  </dialog>
+
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
+  <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
+</body>
+</html>
