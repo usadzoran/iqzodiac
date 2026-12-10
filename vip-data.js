@@ -50,5 +50,12 @@
       : new URL('/api/vip/live', window.location.origin).toString();
   }
 
-  window.IQZodiacVipData = Object.freeze({ getConfig, getFeatureStatus, getLiveApiUrl });
+  async function hasFeatureAccess(client, featureKey) {
+    if (!client || typeof client.rpc !== 'function') throw new Error('supabase_client_unavailable');
+    const { data, error } = await client.rpc('iqzodiac_vip_has_feature', { p_feature_key: featureKey });
+    if (error) throw error;
+    return data === true;
+  }
+
+  window.IQZodiacVipData = Object.freeze({ getConfig, getFeatureStatus, getLiveApiUrl, hasFeatureAccess });
 })();

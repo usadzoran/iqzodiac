@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
-  <link rel="stylesheet" href="./admin-users.css?v=admin-users-mobile-20261210" />
+  <link rel="stylesheet" href="./admin-users.css?v=admin-vip-categories-20261210" />
   <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
 </head>
 <body class="admin-users-page">
@@ -37,6 +37,7 @@
       <button class="admin-main-tab" id="reel-tab" type="button" data-admin-view="reel" data-media-kind="reel">Reels</button>
       <button class="admin-main-tab" id="video-tab" type="button" data-admin-view="video" data-media-kind="video">Videos</button>
       <button class="admin-main-tab" id="moderators-tab" type="button" data-admin-view="moderators">المشرفون والصلاحيات</button>
+      <button class="admin-main-tab" id="vip-tab" type="button" data-admin-view="vip">VIP</button>
     </nav>
 
     <section id="admin-error" class="admin-alert admin-alert-error" role="alert" hidden></section>
@@ -84,6 +85,7 @@
       <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">REELS MODERATION</p><h2>مراقبة Reels</h2><p>راجع كل المقاطع المنشورة، واعرض الناشر ووقت النشر، ثم انشر أو علّق أو احذف المحتوى وأرسل تنبيهًا لصاحبه.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
       <div class="builder-status" id="reel-status" role="status" aria-live="polite">اختر تبويب Reels لتحميل المحتوى.</div>
       <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Reels المعروضة</span><strong id="reel-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
+      <section class="admin-card media-category-card"><div class="media-category-heading"><div><p class="admin-kicker">CATEGORY FILTER</p><h3>تصنيفات Reels</h3></div><button class="admin-button admin-button-primary" type="button" data-media-category-create hidden>＋ إنشاء تصنيف</button></div><div id="reel-categories" class="media-category-list" role="group" aria-label="تصنيفات Reels"></div></section>
       <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="reel-table-body"></tbody></table></div><div id="reel-empty" class="admin-empty" hidden>لا توجد Reels.</div></section>
     </section>
 
@@ -91,6 +93,7 @@
       <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">VIDEOS MODERATION</p><h2>مراقبة Videos</h2><p>طبّق نفس إجراءات المراقبة على مكتبة الفيديوهات: النشر، التعليق للمراجعة، الحذف، وإرسال إشعار لصاحب الفيديو.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
       <div class="builder-status" id="video-status" role="status" aria-live="polite">اختر تبويب Videos لتحميل المحتوى.</div>
       <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Videos المعروضة</span><strong id="video-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
+      <section class="admin-card media-category-card"><div class="media-category-heading"><div><p class="admin-kicker">CATEGORY FILTER</p><h3>تصنيفات Videos</h3></div><button class="admin-button admin-button-primary" type="button" data-media-category-create hidden>＋ إنشاء تصنيف</button></div><div id="video-categories" class="media-category-list" role="group" aria-label="تصنيفات Videos"></div></section>
       <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="video-table-body"></tbody></table></div><div id="video-empty" class="admin-empty" hidden>لا توجد Videos.</div></section>
     </section>
 
@@ -139,6 +142,14 @@
       </section>
       <section class="admin-card admin-table-card moderator-table-card"><div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>المشرف</th><th>الحالة</th><th>الأقسام المسموحة</th><th>الإجراءات</th></tr></thead><tbody id="moderators-table-body"></tbody></table></div><div id="moderators-empty" class="admin-empty" hidden>لا يوجد مشرفون مضافون بعد.</div></section>
     </section>
+
+    <section id="vip-content" data-admin-view-panel="vip" hidden>
+      <section class="admin-card builder-intro vip-intro"><div><p class="admin-kicker">VIP ACCESS MANAGEMENT</p><h2>إدارة مستخدمي VIP</h2><p>ابحث بالاسم أو البريد الإلكتروني، وأضف المستخدمين أو حدّد أقسام VIP المتاحة لكل حساب. إزالة VIP لا تحذف حساب المستخدم أو بياناته الأخرى.</p></div><div class="builder-actions"><button class="admin-button" id="vip-refresh" type="button">تحديث القائمة</button><button class="admin-button admin-button-primary" id="vip-add" type="button">＋ إضافة مستخدم VIP</button></div></section>
+      <div class="builder-status" id="vip-status" role="status" aria-live="polite">جارٍ التحقق من صلاحية المالك…</div>
+      <div class="admin-summary-row vip-summary"><article class="admin-card admin-stat"><span>إجمالي مستخدمي VIP</span><strong id="vip-count">0</strong></article><article class="admin-card admin-stat"><span>حسابات VIP النشطة</span><strong id="vip-active-count">0</strong></article><article class="admin-card admin-stat"><span>الأقسام المسموحة</span><strong id="vip-section-count">0</strong></article></div>
+      <section class="admin-card admin-toolbar-card vip-toolbar"><div class="admin-search-wrap vip-search-wrap"><label for="vip-search">ابحث عن مستخدم بالاسم أو البريد الإلكتروني</label><div class="admin-search-line"><input id="vip-search" type="search" autocomplete="off" placeholder="اكتب الحرف الأول لإظهار اقتراحات الاسم أو البريد…" aria-controls="vip-suggestions" aria-autocomplete="list"><button class="admin-button" id="vip-search-clear" type="button">مسح</button></div><div id="vip-suggestions" class="user-suggestions vip-suggestions" role="listbox" hidden></div></div><div class="admin-list-meta"><span id="vip-search-status" role="status" aria-live="polite">تظهر الاقتراحات عند بدء الكتابة.</span><span>اختر مستخدمًا من الاقتراحات لتعديل VIP أو إضافته.</span></div></section>
+      <section class="admin-card admin-table-card vip-table-card"><div class="admin-table-scroll"><table class="admin-users-table vip-table"><thead><tr><th>المستخدم</th><th>الحالة وتاريخ المنح</th><th>الأقسام المسموحة</th><th>الإجراءات</th></tr></thead><tbody id="vip-table-body"></tbody></table></div><div id="vip-empty" class="admin-empty" hidden>لا يوجد مستخدمو VIP حتى الآن.</div></section>
+    </section>
   </main>
 
   <dialog id="user-edit-dialog" class="admin-dialog">
@@ -182,12 +193,34 @@
     <video id="media-preview-video" controls playsinline preload="metadata"></video>
   </dialog>
 
+  <dialog id="vip-edit-dialog" class="admin-dialog vip-edit-dialog">
+    <form id="vip-edit-form" method="dialog">
+      <div class="dialog-heading"><div><p class="admin-kicker">VIP SECTION ACCESS</p><h2 id="vip-edit-title">إضافة مستخدم VIP</h2><p id="vip-edit-user" class="dialog-help"></p></div><button class="dialog-close" type="button" data-vip-close aria-label="إغلاق">×</button></div>
+      <input id="vip-user-id" type="hidden">
+      <fieldset class="vip-feature-fieldset"><legend>الأقسام المسموحة لهذا المستخدم</legend><p class="dialog-help">أزل التحديد عن أي قسم تريد منع المستخدم من الوصول إليه.</p><div class="vip-feature-grid"><label><input type="checkbox" data-vip-feature="live_streaming" checked><span>البث المباشر</span></label><label><input type="checkbox" data-vip-feature="coin_purchases" checked><span>شراء العملات</span></label><label><input type="checkbox" data-vip-feature="gift_sending" checked><span>إرسال الهدايا</span></label><label><input type="checkbox" data-vip-feature="payouts" checked><span>الأرباح والسحب</span></label><label><input type="checkbox" data-vip-feature="paid_live_admissions" checked><span>الدخول المدفوع للبث</span></label></div></fieldset>
+      <p id="vip-edit-status" class="dialog-status" role="status"></p>
+      <div class="dialog-actions"><button class="admin-button" type="button" data-vip-close>إلغاء</button><button class="admin-button admin-button-primary" id="vip-edit-save" type="submit">حفظ صلاحيات VIP</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="media-category-dialog" class="admin-dialog admin-dialog-small">
+    <form id="media-category-form" method="dialog">
+      <div class="dialog-heading"><div><p class="admin-kicker">MEDIA CATEGORY</p><h2 id="media-category-title">إنشاء تصنيف</h2></div><button class="dialog-close" type="button" data-media-category-close aria-label="إغلاق">×</button></div>
+      <p class="dialog-help">سيُضاف التصنيف إلى القسم الحالي فقط، ويمكن اختياره لعرض محتواه.</p>
+      <label>اسم التصنيف بالإنجليزية<input name="name_en" maxlength="80" required></label>
+      <label>اسم التصنيف بالعربية<input name="name_ar" maxlength="80" required></label>
+      <p id="media-category-status" class="dialog-status" role="status"></p>
+      <div class="dialog-actions"><button class="admin-button" type="button" data-media-category-close>إلغاء</button><button class="admin-button admin-button-primary" id="media-category-save" type="submit">إنشاء التصنيف</button></div>
+    </form>
+  </dialog>
+
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
   <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
-  <script src="./admin-media.js?v=admin-media-20261210"></script>
+  <script src="./admin-media.js?v=admin-media-categories-20261210"></script>
+  <script src="./admin-vip.js?v=admin-vip-20261210"></script>
 </body>
 </html>

@@ -11,6 +11,8 @@
       streamDisabled: 'Live streaming is disabled until a real WebRTC/HLS provider and signed playback flow are integrated.',
       backendMissing: 'The secure VIP API is not configured for this site origin. Set apiBaseUrl to the deployed backend before enabling access.',
       accessDenied: 'This account does not have a server-verified VIP role.',
+      sectionDenied: 'Live streaming is not enabled for this VIP account.',
+      giftDisabled: 'Gift sending is not enabled for this VIP account.',
       providerMissing: 'Your VIP role was verified, but the live video provider is not connected.',
       serviceUnavailable: 'The VIP access service is temporarily unavailable.',
       sessionsEmpty: 'No verified live sessions are available.',
@@ -23,6 +25,8 @@
       streamDisabled: 'البث معطّل حتى ربط مزوّد WebRTC/HLS حقيقي ومسار تشغيل موقّع وآمن.',
       backendMissing: 'واجهة VIP الخلفية الآمنة غير مضبوطة لهذا الموقع. عيّن apiBaseUrl إلى الخادم المنشور قبل تفعيل الوصول.',
       accessDenied: 'هذا الحساب لا يملك دور VIP موثّقًا من الخادم.',
+      sectionDenied: 'قسم البث المباشر غير مسموح لهذا الحساب من VIP.',
+      giftDisabled: 'إرسال الهدايا غير مسموح لهذا الحساب من VIP.',
       providerMissing: 'تم التحقق من دور VIP، لكن مزوّد الفيديو المباشر غير مربوط.',
       serviceUnavailable: 'خدمة التحقق من VIP غير متاحة مؤقتًا.',
       sessionsEmpty: 'لا توجد جلسات بث موثّقة متاحة الآن.',
@@ -33,6 +37,7 @@
   let selectedSessionId = null;
   let selectedGift = null;
   let availableCoins = null;
+  let giftFeatureAllowed = false;
   const setStatus = (id, message, state) => {
     const element = byId(id);
     if (!element) return;
@@ -61,8 +66,9 @@
       const description = document.createElement('p');
       description.textContent = String(session.description || '');
       const choose = document.createElement('button');
-      choose.type = 'button'; choose.className = 'vip-gift-session-button'; choose.textContent = 'Open gift picker';
-      choose.addEventListener('click', () => { selectedSessionId = session.id; loadGiftPicker(); });
+      choose.type = 'button'; choose.className = 'vip-gift-session-button'; choose.disabled = !giftFeatureAllowed;
+      choose.textContent = giftFeatureAllowed ? 'Open gift picker' : t.giftDisabled;
+      if (giftFeatureAllowed) choose.addEventListener('click', () => { selectedSessionId = session.id; loadGiftPicker(); });
       card.append(category, title, description, choose);
       container.append(card);
     });
@@ -88,6 +94,7 @@
   }
   async function loadGiftPicker() {
     const panel = byId('vip-gift-panel'); if (!panel) return; panel.hidden = false;
+    if (!giftFeatureAllowed) { setStatus('vip-gift-status', t.giftDisabled, 'error'); return; }
     try {
       const [gifts, client] = await Promise.all([window.IQZodiacData.adapter.listGifts(), window.IQZodiacSupabase.ready]);
       const { data } = await client.from('vip_wallets').select('spendable_coins').maybeSingle(); availableCoins = data ? Number(data.spendable_coins) : 0;
@@ -100,7 +107,7 @@
     if (!selectedGift || !selectedSessionId) return;
     const send = byId('vip-send-gift'); send.disabled = true;
     try { await window.IQZodiacData.adapter.sendGift({ liveSessionId: selectedSessionId, giftId: selectedGift.id, quantity: Number(byId('vip-gift-quantity').value), idempotencyKey: crypto.randomUUID() }); setStatus('vip-gift-status', 'Gift sent successfully. The live notification will appear for viewers.', 'ok'); await loadGiftPicker(); }
-    catch (error) { setStatus('vip-gift-status', error?.message === 'insufficient_coins' ? 'Insufficient coins. Visit My Wallet to buy coins when purchasing is enabled.' : 'Gift was not sent. No balance was deducted.', 'error'); updateGiftTotal(); }
+    catch (error) { setStatus('vip-gift-status', error?.message === 'vip_feature_access_denied' ? t.giftDisabled : (error?.message === 'insufficient_coins' ? 'Insufficient coins. Visit My Wallet to buy coins when purchasing is enabled.' : 'Gift was not sent. No balance was deducted.'), 'error'); updateGiftTotal(); }
   });
 
   async function initialize() {
@@ -112,6 +119,15 @@
       setStatus('vip-access-status', t.authRequired, 'pending');
 
       if (!featureStatus.live_streaming_enabled) return;
+      const client = await window.IQZodiacSupabase.ready;
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || !authData?.user) { setStatus('vip-access-status', t.authRequired, 'error'); return; }
+      const [liveFeatureAllowed, canSendGifts] = await Promise.all([
+        window.IQZodiacVipData.hasFeatureAccess(client, 'live_streaming'),
+        window.IQZodiacVipData.hasFeatureAccess(client, 'gift_sending'),
+      ]);
+      giftFeatureAllowed = canSendGifts;
+      if (!liveFeatureAllowed) { setStatus('vip-access-status', t.sectionDenied, 'error'); return; }
       const config = await window.IQZodiacVipData.getConfig();
       const isGitHubPages = /(^|\.)github\.io$/i.test(window.location.hostname);
       if (isGitHubPages && !config.apiBaseUrl) {

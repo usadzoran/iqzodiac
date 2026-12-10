@@ -92,6 +92,75 @@ Deno.serve(async (request: Request) => {
   };
 
   try {
+    const vipFeatureKeys = ["live_streaming", "coin_purchases", "gift_sending", "payouts", "paid_live_admissions"];
+    if (action === "list_vip") {
+      const denied = requireOwner(); if (denied) return denied;
+      const { data: vipRows, error: listError } = await admin.rpc("iqzodiac_admin_list_vip_users");
+      if (listError) {
+        console.error("admin_vip_user_list_failed", listError.code || "unknown");
+        return reply(502, { error: "vip_user_list_unavailable" }, origin);
+      }
+      const users = ((vipRows || []) as Array<Record<string, unknown>>)
+        .filter((row) => uuid.test(String(row.user_id || "")))
+        .map((row) => {
+          const sections = (row.sections && typeof row.sections === "object" ? row.sections : {}) as Record<string, unknown>;
+          return {
+            id: String(row.user_id),
+            email: String(row.email || ""),
+            is_active: row.is_active === true,
+            granted_at: row.granted_at || null,
+            display_name: String(row.display_name || row.email || "مستخدم بلا اسم"),
+            handle: String(row.handle || ""),
+            sections: Object.fromEntries(vipFeatureKeys.map((feature) => [feature, sections[feature] !== false])),
+          };
+        });
+      return reply(200, { ok: true, users }, origin);
+    }
+
+    if (action === "set_vip_access") {
+      const denied = requireOwner(); if (denied) return denied;
+      const userId = cleanText(body.user_id, 36);
+      const rawSections = body.sections;
+      if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
+      if (userId === actorId || await isOwnerTarget(userId)) return reply(403, { error: "owner_account_protected" }, origin);
+      if (!rawSections || typeof rawSections !== "object" || Array.isArray(rawSections)) return reply(400, { error: "invalid_vip_sections" }, origin);
+      const requested = rawSections as Record<string, unknown>;
+      if (Object.keys(requested).length !== vipFeatureKeys.length || Object.keys(requested).some((key) => !vipFeatureKeys.includes(key))) {
+        return reply(400, { error: "invalid_vip_sections" }, origin);
+      }
+      const sections: Record<string, boolean> = {};
+      for (const key of vipFeatureKeys) {
+        if (typeof requested[key] !== "boolean") return reply(400, { error: "invalid_vip_sections" }, origin);
+        sections[key] = requested[key] as boolean;
+      }
+      const { error } = await admin.rpc("iqzodiac_admin_set_vip_access", { p_actor_id: actorId, p_user_id: userId, p_sections: sections });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("vip_user_not_found")) return reply(404, { error: "vip_user_not_found" }, origin);
+        if (message.includes("owner_account_protected")) return reply(403, { error: "owner_account_protected" }, origin);
+        console.error("admin_vip_access_update_failed", error.code || "unknown");
+        return reply(502, { error: "vip_access_update_failed" }, origin);
+      }
+      return reply(200, { ok: true, user_id: userId }, origin);
+    }
+
+    if (action === "remove_vip") {
+      const denied = requireOwner(); if (denied) return denied;
+      const userId = cleanText(body.user_id, 36);
+      if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
+      if (userId === actorId || await isOwnerTarget(userId)) return reply(403, { error: "owner_account_protected" }, origin);
+      const { error } = await admin.rpc("iqzodiac_admin_remove_vip_user", { p_actor_id: actorId, p_user_id: userId });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("vip_user_not_found")) return reply(404, { error: "vip_user_not_found" }, origin);
+        if (message.includes("vip_role_not_found")) return reply(404, { error: "vip_role_not_found" }, origin);
+        if (message.includes("owner_account_protected")) return reply(403, { error: "owner_account_protected" }, origin);
+        console.error("admin_vip_role_removal_failed", error.code || "unknown");
+        return reply(502, { error: "vip_role_removal_failed" }, origin);
+      }
+      return reply(200, { ok: true, user_id: userId, removed: true }, origin);
+    }
+
     const mediaKind = cleanText(body.media_type, 16);
     const isMediaKind = mediaKind === "reel" || mediaKind === "video";
     const mediaTable = (kind: string) => kind === "reel" ? "reels" : "videos";
@@ -337,6 +406,27 @@ Deno.serve(async (request: Request) => {
         return reply(502, { error: "warning_notification_failed" }, origin);
       }
       return reply(200, { ok: true, warning_id: warning.id, notification_sent: true }, origin);
+    }
+
+    if (action === "user_suggestions") {
+      const denied = requireOwner(); if (denied) return denied;
+      const page = Math.max(1, Math.min(10_000, Math.trunc(Number(body.page) || 1)));
+      const perPage = Math.max(1, Math.min(100, Math.trunc(Number(body.per_page) || 100)));
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+      if (error) return reply(502, { error: "user_list_unavailable" }, origin);
+      const users = data.users || [];
+      const ids = users.map((user) => user.id);
+      const { data: profiles, error: profilesError } = ids.length
+        ? await admin.from("profiles").select("user_id,display_name,handle,first_name,last_name").in("user_id", ids).limit(perPage)
+        : { data: [], error: null };
+      if (profilesError) return reply(502, { error: "profile_list_unavailable" }, origin);
+      const profileById = new Map((profiles || []).map((profile) => [profile.user_id, profile]));
+      const limitedUsers = users.map((user) => ({
+        id: user.id,
+        email: user.email || "",
+        profile: profileById.get(user.id) || null,
+      }));
+      return reply(200, { ok: true, users: limitedUsers, page, per_page: perPage, has_next: users.length === perPage }, origin);
     }
 
     if (action === "list") {
