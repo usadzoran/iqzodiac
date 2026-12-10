@@ -456,6 +456,126 @@ Deno.serve(async (request: Request) => {
       return reply(200, { ok: true, users: limitedUsers, page, per_page: perPage, has_next: users.length === perPage }, origin);
     }
 
+    if (action === "user_details") {
+      const denied = requireOwner(); if (denied) return denied;
+      const userId = cleanText(body.user_id, 36);
+      if (!uuid.test(userId)) return reply(400, { error: "invalid_user_id" }, origin);
+      const { data: authResult, error: authUserError } = await admin.auth.admin.getUserById(userId);
+      if (authUserError || !authResult.user) return reply(404, { error: "user_not_found" }, origin);
+      const limit = 50;
+      const [profileResult, discoveryResult, mediaResult, postsResult, commentsResult, reelsResult, reelCommentsResult, videosResult,
+        postLikesResult, reelLikesResult, followingResult, followersResult, postSavesResult, reelSavesResult] = await Promise.all([
+        admin.from("profiles").select(`${profileColumns},privacy`).eq("user_id", userId).maybeSingle(),
+        admin.from("discovery_profiles").select("birth_date,zodiac_sign,personality_element,personality_summary,interests,discoverable,discovery_status,questionnaire_version,completed_at,updated_at").eq("user_id", userId).maybeSingle(),
+        admin.from("profile_media").select("id,storage_path,preview_storage_path,media_type,mime_type,size_bytes,is_public,gallery_section,description,sale_price,currency_code,sale_active,created_at,updated_at", { count: "exact" }).eq("user_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("posts").select("id,body,media_type,media_path,media_mime,media_size_bytes,created_at,updated_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("comments").select("id,post_id,parent_comment_id,body,media_type,media_path,media_mime,media_size_bytes,is_pinned,created_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("reels").select("id,caption,media_path,media_mime,media_size_bytes,duration_seconds,status,created_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("reel_comments").select("id,reel_id,parent_comment_id,body,media_type,media_path,media_mime,media_size_bytes,is_pinned,created_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("videos").select("id,title,description,storage_path,media_mime,media_size_bytes,status,created_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(limit),
+        admin.from("post_likes").select("post_id", { count: "exact", head: true }).eq("user_id", userId),
+        admin.from("reel_likes").select("reel_id", { count: "exact", head: true }).eq("user_id", userId),
+        admin.from("follows").select("followed_id", { count: "exact", head: true }).eq("follower_id", userId),
+        admin.from("follows").select("follower_id", { count: "exact", head: true }).eq("followed_id", userId),
+        admin.from("post_saves").select("post_id", { count: "exact", head: true }).eq("user_id", userId),
+        admin.from("reel_saves").select("reel_id", { count: "exact", head: true }).eq("user_id", userId),
+      ]);
+      const requiredResults = [profileResult, discoveryResult, mediaResult, postsResult, commentsResult, reelsResult, reelCommentsResult,
+        postLikesResult, reelLikesResult, followingResult, followersResult, postSavesResult, reelSavesResult];
+      if (requiredResults.some((result) => result.error)) {
+        console.error("admin_user_details_query_failed", requiredResults.find((result) => result.error)?.error?.code || "unknown");
+        return reply(502, { error: "user_details_unavailable" }, origin);
+      }
+      const rows = (result: { data: unknown[] | null }) => (result.data || []) as Array<Record<string, unknown>>;
+      const signedUrlMap = async (bucket: string, paths: string[]) => {
+        const uniquePaths = [...new Set(paths.filter(Boolean))];
+        const signed = new Map<string, string>();
+        for (let offset = 0; offset < uniquePaths.length; offset += 80) {
+          const batch = uniquePaths.slice(offset, offset + 80);
+          const { data, error } = await admin.storage.from(bucket).createSignedUrls(batch, 900);
+          if (error) throw new Error("user_media_signing_failed");
+          for (const item of (data || []) as Array<{ path: string; signedUrl?: string | null }>) {
+            if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
+          }
+        }
+        return signed;
+      };
+      const mediaRows = rows(mediaResult); const postRows = rows(postsResult); const commentRows = rows(commentsResult);
+      const reelRows = rows(reelsResult); const reelCommentRows = rows(reelCommentsResult); const videoRows = rows(videosResult);
+      const mediaPaths = [
+        ...mediaRows.flatMap((item) => [String(item.storage_path || ""), String(item.preview_storage_path || "")]),
+        ...postRows.map((item) => String(item.media_path || "")),
+        ...commentRows.map((item) => String(item.media_path || "")),
+        ...reelRows.map((item) => String(item.media_path || "")),
+        ...reelCommentRows.map((item) => String(item.media_path || "")),
+      ];
+      let mediaUrls: Map<string, string>;
+      let videoUrls = new Map<string, string>();
+      let videosAvailable = !videosResult.error;
+      try {
+        mediaUrls = await signedUrlMap("iqzodiac-media", mediaPaths);
+        if (videosAvailable) {
+          try { videoUrls = await signedUrlMap("iqzodiac-video-library", videoRows.map((item) => String(item.storage_path || ""))); }
+          catch { videosAvailable = false; }
+        }
+      } catch {
+        return reply(502, { error: "user_media_signing_failed" }, origin);
+      }
+      const attachMediaUrl = ({ media_path: storagePath, ...item }: Record<string, unknown>) => ({
+        ...item,
+        media_url: storagePath ? mediaUrls.get(String(storagePath)) || "" : "",
+      });
+      const safeMedia = mediaRows.map((item) => ({
+        id: item.id, media_type: item.media_type, mime_type: item.mime_type, size_bytes: item.size_bytes,
+        is_public: item.is_public, gallery_section: item.gallery_section, description: item.description,
+        sale_price: item.sale_price, currency_code: item.currency_code, sale_active: item.sale_active,
+        created_at: item.created_at, updated_at: item.updated_at,
+        media_url: mediaUrls.get(String(item.storage_path || "")) || "",
+        preview_url: mediaUrls.get(String(item.preview_storage_path || item.storage_path || "")) || "",
+      }));
+      const safeVideos = !videosAvailable ? [] : videoRows.map((item) => ({
+        id: item.id, title: item.title, description: item.description, media_mime: item.media_mime,
+        media_size_bytes: item.media_size_bytes, status: item.status, created_at: item.created_at,
+        media_url: videoUrls.get(String(item.storage_path || "")) || "",
+      }));
+      const authUser = authResult.user;
+      return reply(200, {
+        ok: true,
+        account: {
+          id: authUser.id, email: authUser.email || "", phone: authUser.phone || "",
+          created_at: authUser.created_at || null, last_sign_in_at: authUser.last_sign_in_at || null,
+          email_confirmed_at: authUser.email_confirmed_at || null, phone_confirmed_at: authUser.phone_confirmed_at || null,
+          banned_until: authUser.banned_until || null,
+        },
+        profile: profileResult.data || null,
+        discovery: discoveryResult.data || null,
+        counts: {
+          profile_media: mediaResult.count || 0, posts: postsResult.count || 0, comments: commentsResult.count || 0,
+          reels: reelsResult.count || 0, reel_comments: reelCommentsResult.count || 0,
+          videos: videosAvailable ? (videosResult.count || 0) : null,
+          likes_given: (postLikesResult.count || 0) + (reelLikesResult.count || 0),
+          following: followingResult.count || 0, followers: followersResult.count || 0,
+          saved_posts: postSavesResult.count || 0, saved_reels: reelSavesResult.count || 0,
+        },
+        truncated: {
+          profile_media: (mediaResult.count || 0) > limit, posts: (postsResult.count || 0) > limit,
+          comments: (commentsResult.count || 0) > limit, reels: (reelsResult.count || 0) > limit,
+          reel_comments: (reelCommentsResult.count || 0) > limit,
+          videos: videosAvailable && (videosResult.count || 0) > limit,
+        },
+        videos_available: videosAvailable,
+        profile_media: safeMedia,
+        posts: postRows.map(attachMediaUrl),
+        comments: commentRows.map(attachMediaUrl),
+        reels: reelRows.map(({ media_path: storagePath, ...item }) => ({
+          ...item, media_url: mediaUrls.get(String(storagePath || "")) || "",
+        })),
+        reel_comments: reelCommentRows.map(attachMediaUrl),
+        videos: safeVideos,
+        media_link_ttl_seconds: 900,
+      }, origin);
+    }
+
     if (action === "invite") {
       const denied = requireOwner(); if (denied) return denied;
       const email = cleanText(body.email, 254).toLowerCase();

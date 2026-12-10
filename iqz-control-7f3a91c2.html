@@ -156,6 +156,8 @@
     <form id="user-edit-form" method="dialog">
       <div class="dialog-heading"><div><p class="admin-kicker">EDIT ACCOUNT</p><h2>تعديل المستخدم</h2></div><button class="dialog-close" type="button" data-close-dialog="user-edit-dialog">×</button></div>
       <input id="edit-user-id" type="hidden" />
+      <div id="user-details-body" class="user-details-body" aria-live="polite"><div class="user-detail-loading">اختر مستخدمًا لعرض تفاصيله.</div></div>
+      <div class="user-edit-fields-heading"><p class="admin-kicker">EDITABLE PROFILE</p><h3>الحقول الأساسية القابلة للتعديل</h3></div>
       <div class="form-grid">
         <label>البريد الإلكتروني<input id="edit-email" name="email" type="email" required /></label>
         <label>اسم العرض<input id="edit-display-name" name="display_name" maxlength="80" required /></label>

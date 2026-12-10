@@ -134,13 +134,63 @@
   const closeDialog = (id) => { const dialog = document.getElementById(id); dialog?.close?.(); dialog?.removeAttribute('open'); };
   const setValue = (id, value) => { const node = $(`#${id}`); if (node) node.value = value ?? ''; };
 
-  const openEdit = (user) => {
+  const detailValue = (value) => {
+    if (value === null || value === undefined || value === '') return '—';
+    if (typeof value === 'boolean') return value ? 'نعم' : 'لا';
+    if (Array.isArray(value)) return value.length ? value.map(detailValue).join('، ') : '—';
+    if (typeof value === 'object') return Object.entries(value).map(([key, item]) => `${key}: ${detailValue(item)}`).join(' · ');
+    return String(value);
+  };
+  const detailCell = (value, className = '') => `<span class="user-detail-value ${className}">${escapeHTML(detailValue(value))}</span>`;
+  const detailTable = (rows, columns, empty = 'لا توجد بيانات.') => {
+    if (!Array.isArray(rows) || !rows.length) return `<p class="user-detail-empty">${empty}</p>`;
+    return `<div class="user-detail-table-wrap"><table class="user-detail-table"><thead><tr>${columns.map(([, label]) => `<th>${escapeHTML(label)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map(([key]) => `<td>${key.endsWith('_url') && row[key] ? `<a class="user-detail-link" href="${escapeHTML(row[key])}" target="_blank" rel="noopener">فتح الوسيط</a>` : detailCell(row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  };
+  const renderDetailSection = (title, content, count = null) => `<section class="user-detail-section"><div class="user-detail-section-heading"><h3>${escapeHTML(title)}</h3>${count === null ? '' : `<span>${escapeHTML(detailValue(count))}</span>`}</div>${content}</section>`;
+  const renderUserDetails = (data) => {
+    const account = data.account || {}; const p = data.profile || {}; const discovery = data.discovery || {}; const counts = data.counts || {};
+    const info = [['email','البريد الإلكتروني'],['phone','الهاتف'],['id','المعرّف'],['created_at','تاريخ الإنشاء'],['last_sign_in_at','آخر دخول'],['email_confirmed_at','تأكيد البريد'],['phone_confirmed_at','تأكيد الهاتف'],['banned_until','الإيقاف حتى']];
+    const profileInfo = Object.entries(p).filter(([key]) => key !== 'privacy').map(([key, value]) => [key, detailValue(value)]);
+    const discoveryInfo = Object.entries(discovery).map(([key, value]) => [key, detailValue(value)]);
+    const countCards = Object.entries(counts).map(([key, value]) => `<div class="user-detail-count"><span>${escapeHTML(key)}</span><strong>${escapeHTML(detailValue(value))}</strong></div>`).join('');
+    const mediaColumns = [['media_type','النوع'],['mime_type','الصيغة'],['gallery_section','القسم'],['description','الوصف'],['size_bytes','الحجم'],['created_at','التاريخ'],['media_url','الملف'],['preview_url','المعاينة']];
+    const postColumns = [['body','النص'],['media_type','نوع الوسيط'],['created_at','التاريخ'],['media_url','الوسيط']];
+    const commentColumns = [['body','التعليق'],['post_id','المنشور'],['is_pinned','مثبت'],['created_at','التاريخ'],['media_url','الوسيط']];
+    const reelColumns = [['caption','الوصف'],['duration_seconds','المدة'],['status','الحالة'],['created_at','التاريخ'],['media_url','الفيديو']];
+    const reelCommentColumns = [['body','التعليق'],['reel_id','Reel'],['is_pinned','مثبت'],['created_at','التاريخ'],['media_url','الوسيط']];
+    const videoColumns = [['title','العنوان'],['description','الوصف'],['status','الحالة'],['media_mime','الصيغة'],['created_at','التاريخ'],['media_url','الفيديو']];
+    const formatRows = (rows) => (rows || []).map((row) => ({ ...row, created_at: row.created_at ? date(row.created_at) : row.created_at, updated_at: row.updated_at ? date(row.updated_at) : row.updated_at }));
+    $('#user-details-body').innerHTML = [
+      renderDetailSection('معلومات الحساب', `<div class="user-detail-kv">${info.map(([key, label]) => `<div><span>${escapeHTML(label)}</span>${detailCell(account[key])}</div>`).join('')}</div>`),
+      renderDetailSection('الملف الشخصي', `<div class="user-detail-kv">${profileInfo.map(([key, value]) => `<div><span>${escapeHTML(key)}</span>${detailCell(value)}</div>`).join('') || '<p class="user-detail-empty">لا توجد بيانات ملف شخصي.</p>'}`),
+      renderDetailSection('الاكتشاف والبرج والاهتمامات', `<div class="user-detail-kv">${discoveryInfo.map(([key, value]) => `<div><span>${escapeHTML(key)}</span>${detailCell(value)}</div>`).join('') || '<p class="user-detail-empty">لا توجد بيانات اكتشاف.</p>'}`),
+      renderDetailSection('الإحصاءات والعلاقات', `<div class="user-detail-counts">${countCards || '<p class="user-detail-empty">لا توجد إحصاءات.</p>'}</div>`),
+      renderDetailSection('الصور والوسائط الشخصية', detailTable(formatRows(data.profile_media), mediaColumns, 'لا توجد صور أو وسائط.'), counts.profile_media),
+      renderDetailSection('المنشورات', detailTable(formatRows(data.posts), postColumns), counts.posts),
+      renderDetailSection('التعليقات', detailTable(formatRows(data.comments), commentColumns), counts.comments),
+      renderDetailSection('Reels', detailTable(formatRows(data.reels), reelColumns), counts.reels),
+      renderDetailSection('تعليقات Reels', detailTable(formatRows(data.reel_comments), reelCommentColumns), counts.reel_comments),
+      renderDetailSection('الفيديوهات', data.videos_available === false ? '<p class="user-detail-empty">بيانات الفيديوهات غير متاحة حاليًا.</p>' : detailTable(formatRows(data.videos), videoColumns), counts.videos),
+      `<p class="user-detail-note">تُعرض الوسائط عبر روابط مؤقتة صالحة ${escapeHTML(data.media_link_ttl_seconds || 900)} ثانية. ${data.truncated && Object.values(data.truncated).some(Boolean) ? 'بعض القوائم مختصرة إلى آخر 50 عنصرًا.' : ''}</p>`,
+    ].join('');
+  };
+
+  const openEdit = async (user) => {
     const p = profile(user);
     setValue('edit-user-id', user.id); setValue('edit-email', user.email); setValue('edit-display-name', p.display_name); setValue('edit-handle', handle(user));
     setValue('edit-first-name', p.first_name); setValue('edit-last-name', p.last_name); setValue('edit-age', p.age); setValue('edit-phone', p.phone || user.auth_phone);
     setValue('edit-language', p.preferred_language || 'ar'); setValue('edit-country', p.country); setValue('edit-city', p.city); setValue('edit-birth-country', p.birth_country); setValue('edit-birth-city', p.birth_city); setValue('edit-residence-country', p.residence_country); setValue('edit-residence-city', p.residence_city);
-    $('#edit-status').textContent = `معرّف الحساب: ${user.id}`;
+    $('#edit-status').textContent = 'جارٍ تحميل كل بيانات المستخدم…';
+    $('#user-details-body').innerHTML = '<div class="user-detail-loading">جارٍ تحميل المعلومات والمنشورات والوسائط…</div>';
     openDialog('user-edit-dialog');
+    try {
+      const result = await invoke('user_details', { user_id: user.id });
+      renderUserDetails(result);
+      $('#edit-status').textContent = `تم تحميل تفاصيل الحساب ${shortId(user.id)} ويمكن تعديل الحقول الأساسية أدناه.`;
+    } catch (error) {
+      $('#user-details-body').innerHTML = `<div class="user-detail-error">تعذر تحميل تفاصيل المستخدم: ${escapeHTML(explainError(error))}</div>`;
+      $('#edit-status').textContent = 'يمكنك تعديل الحقول الأساسية، لكن تفاصيل المحتوى لم تُحمّل.';
+    }
   };
 
   const saveEdit = async (event) => {
@@ -205,7 +255,7 @@
       const close = event.target.closest('[data-close-dialog]'); if (close) { closeDialog(close.dataset.closeDialog); return; }
       const action = event.target.closest('[data-action]'); if (!action) return;
       const user = state.users.find((item) => item.id === action.dataset.id); if (!user) return;
-      if (action.dataset.action === 'edit') openEdit(user);
+      if (action.dataset.action === 'edit') void openEdit(user);
       if (action.dataset.action === 'delete') void deleteUser(user);
       if (action.dataset.action === 'ban') void toggleBan(user, action);
     });
