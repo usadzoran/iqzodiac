@@ -36,8 +36,7 @@
 
   const clearManagedMenus = () => {
     document.querySelectorAll('[data-managed-site-menu-id]').forEach((node) => node.remove());
-    const footerWrap = document.querySelector('footer .managed-site-menus');
-    if (footerWrap) footerWrap.remove();
+    document.querySelectorAll('.managed-site-menus[data-managed-menus-location]').forEach((node) => node.remove());
     const sidePanel = document.querySelector('.managed-side-panel');
     if (sidePanel) sidePanel.replaceChildren();
   };
@@ -69,15 +68,14 @@
   const renderOne = (menu, links) => {
     const title = local(menu, 'title') || menu.title_en || menu.title_ar || '';
     if (menu.location === 'footer') {
-      const footer = document.querySelector('footer');
-      if (!footer) return;
-      let wrap = footer.querySelector('.managed-site-menus');
+      let wrap = document.querySelector('.managed-site-menus[data-managed-menus-location="top"]');
       if (!wrap) {
         wrap = document.createElement('nav');
-        wrap.className = 'managed-site-menus';
-        footer.prepend(wrap);
+        wrap.className = 'managed-site-menus managed-top-menus';
+        wrap.dataset.managedMenusLocation = 'top';
+        wrap.setAttribute('aria-label', language() === 'ar' ? 'قوائم الموقع العلوية' : 'Site top menus');
+        document.body.prepend(wrap);
       }
-      wrap.setAttribute('aria-label', language() === 'ar' ? 'قوائم تذييل الموقع' : 'Site footer menus');
       const group = document.createElement('section');
       group.className = 'managed-site-menu';
       group.dataset.managedSiteMenuId = menu.id;
