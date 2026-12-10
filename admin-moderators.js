@@ -2,7 +2,7 @@
   'use strict';
 
   const $ = (selector) => document.querySelector(selector);
-  const state = { client: null, rows: [], loading: false, access: null };
+  const state = { client: null, rows: [], candidates: [], selectedCandidate: null, selectedSuggestion: -1, loading: false, access: null };
   const sections = [
     ['reels', 'Reels'],
     ['videos', 'الفيديوهات'],
@@ -20,6 +20,9 @@
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   const date = (value) => value ? new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
   const displayName = (row) => row.display_name || (row.handle ? `@${row.handle}` : row.email || 'مستخدم');
+  const candidateProfile = (user) => user?.profile || {};
+  const candidateName = (user) => candidateProfile(user).display_name || [candidateProfile(user).first_name, candidateProfile(user).last_name].filter(Boolean).join(' ') || user?.email || 'مستخدم بلا اسم';
+  const candidateHandle = (user) => String(candidateProfile(user).handle || '').replace(/^@/, '');
   const scopesObject = (scopes = {}) => sections.reduce((result, [key]) => {
     const source = scopes?.[key] || {};
     result[key] = permissions.reduce((item, [permission]) => { item[permission] = source[permission] === true; return item; }, {});
@@ -47,18 +50,70 @@
     return `<div class="moderator-permission-grid"><div class="moderator-permission-head"><span>القسم</span>${permissions.map(([, label]) => `<span>${label}</span>`).join('')}</div>${sections.map(([section, label]) => `<div class="moderator-permission-row"><strong>${label}</strong>${permissions.map(([permission]) => `<label class="moderator-check"><input type="checkbox" data-scope-section="${section}" data-scope-permission="${permission}"${normalized[section][permission] ? ' checked' : ''}><span aria-hidden="true"></span><em>${permission}</em></label>`).join('')}</div>`).join('')}</div>`;
   };
 
+  const candidateMatches = (user, query) => {
+    if (!user?.email_confirmed_at) return false;
+    const p = candidateProfile(user);
+    return [user.email, p.display_name, p.handle, p.first_name, p.last_name]
+      .some((value) => String(value || '').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  };
+
+  const renderCandidateSuggestions = () => {
+    const input = $('#moderator-email');
+    const box = $('#moderator-suggestions');
+    if (!input || !box) return;
+    const query = input.value.trim();
+    if (!query || state.selectedCandidate) { box.hidden = true; box.innerHTML = ''; return; }
+    const suggestions = state.candidates.filter((user) => candidateMatches(user, query)).slice(0, 8);
+    if (!suggestions.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = suggestions.map((user, index) => `<button type="button" class="user-suggestion${index === state.selectedSuggestion ? ' is-selected' : ''}" role="option" data-moderator-suggestion="${escapeHTML(user.id)}"><span><strong>${escapeHTML(candidateName(user))}</strong><small>${escapeHTML(user.email || candidateHandle(user))}</small></span><small>${escapeHTML(candidateHandle(user) ? `@${candidateHandle(user)}` : 'حساب مؤكد')}</small></button>`).join('');
+    box.hidden = false;
+  };
+
+  const selectCandidate = (user) => {
+    state.selectedCandidate = user;
+    state.selectedSuggestion = -1;
+    $('#moderator-email').value = user.email || '';
+    $('#moderator-suggestions').hidden = true;
+    $('#moderator-suggestions').innerHTML = '';
+    const selected = $('#moderator-selected');
+    if (selected) { selected.textContent = `تم اختيار ${candidateName(user)} كمشرف. اختر الآن الأقسام والصلاحيات ثم اضغط توظيف.`; selected.hidden = false; }
+    toast(`تم اختيار ${candidateName(user)} كمشرف. اختر صلاحياته الآن.`);
+  };
+
   const renderForm = (row = null) => {
     const form = $('#moderator-form');
     if (!form) return;
     form.dataset.editing = row?.email || '';
+    state.selectedCandidate = row ? { email: row.email } : null;
+    state.selectedSuggestion = -1;
     $('#moderator-email').value = row?.email || '';
     $('#moderator-email').readOnly = Boolean(row);
     $('#moderator-active').checked = row ? row.is_active !== false : true;
     $('#moderator-form-title').textContent = row ? 'تعديل صلاحيات المشرف' : 'توظيف مشرف جديد';
     $('#moderator-form-help').textContent = row ? `تعديل صلاحيات ${displayName(row)} ثم اضغط حفظ.` : 'أدخل بريد مستخدم موجود ومؤكد، ثم اختر القسم والصلاحيات التي سيصل إليها.';
+    const selected = $('#moderator-selected');
+    if (selected) { selected.textContent = row ? `تعديل صلاحيات ${displayName(row)}.` : ''; selected.hidden = !row; }
+    $('#moderator-suggestions').hidden = true;
     $('#moderator-permissions').innerHTML = renderPermissionGrid(row?.scopes || {});
     $('#moderator-cancel').hidden = !row;
     $('#moderator-save').textContent = row ? 'حفظ الصلاحيات' : 'توظيف ومنح الصلاحيات';
+  };
+
+  const loadCandidates = async () => {
+    try {
+      const users = [];
+      for (let page = 1; page <= 10; page += 1) {
+        const { data, error } = await state.client.functions.invoke('admin-users', { body: { action: 'list', page, per_page: 100 } });
+        if (error) throw error;
+        if (!data?.ok) throw new Error(data?.error || 'user_list_unavailable');
+        users.push(...(Array.isArray(data.users) ? data.users : []));
+        if (!data.has_next) break;
+      }
+      state.candidates = users;
+    } catch (_) {
+      state.candidates = [];
+      setStatus('تعذر تحميل اقتراحات المستخدمين. حدّث الصفحة وحاول مجددًا.', true);
+    }
   };
 
   const renderRows = () => {
@@ -94,6 +149,7 @@
     event.preventDefault();
     const button = $('#moderator-save'); const email = $('#moderator-email').value.trim(); const active = $('#moderator-active').checked; const scopes = collectScopes();
     if (!email) { setStatus('أدخل بريد المستخدم.', true); return; }
+    if (!event.currentTarget.dataset.editing && !state.selectedCandidate) { setStatus('اختر مستخدمًا من قائمة الاقتراحات أولًا.', true); toast('اختر مستخدمًا مؤكدًا من الاقتراحات أولًا.', true); return; }
     if (active && !Object.keys(scopes).length) { setStatus('اختر قسمًا وصلاحية واحدة على الأقل.', true); return; }
     button.disabled = true; setStatus('جارٍ حفظ صلاحيات المشرف…');
     try { await rpc('iqzodiac_admin_set_panel_moderator', { p_email: email, p_is_active: active, p_scopes: scopes }); toast(active ? 'تم منح صلاحيات المشرف بنجاح.' : 'تم إيقاف المشرف.'); renderForm(); await load(); }
@@ -112,14 +168,25 @@
     $('#moderator-form').addEventListener('submit', (event) => void save(event));
     $('#moderator-cancel').addEventListener('click', () => renderForm());
     $('#moderator-new').addEventListener('click', () => { renderForm(); $('#moderator-email').focus(); });
+    $('#moderator-email').addEventListener('input', () => { state.selectedCandidate = null; state.selectedSuggestion = -1; $('#moderator-selected').hidden = true; renderCandidateSuggestions(); });
+    $('#moderator-email').addEventListener('keydown', (event) => {
+      const suggestions = [...document.querySelectorAll('[data-moderator-suggestion]')];
+      if (event.key === 'ArrowDown' && suggestions.length) { event.preventDefault(); state.selectedSuggestion = Math.min(state.selectedSuggestion + 1, suggestions.length - 1); renderCandidateSuggestions(); }
+      if (event.key === 'ArrowUp' && suggestions.length) { event.preventDefault(); state.selectedSuggestion = Math.max(state.selectedSuggestion - 1, 0); renderCandidateSuggestions(); }
+      if (event.key === 'Enter' && state.selectedSuggestion >= 0 && suggestions[state.selectedSuggestion]) { event.preventDefault(); suggestions[state.selectedSuggestion].click(); }
+      if (event.key === 'Escape') $('#moderator-suggestions').hidden = true;
+    });
     $('#moderators-refresh').addEventListener('click', () => void load());
     document.addEventListener('click', (event) => {
       const edit = event.target.closest('[data-moderator-edit]');
       if (edit) { const row = state.rows.find((item) => item.user_id === edit.dataset.moderatorEdit); if (row) renderForm(row); return; }
+      const suggestion = event.target.closest('[data-moderator-suggestion]');
+      if (suggestion) { const user = state.candidates.find((item) => item.id === suggestion.dataset.moderatorSuggestion); if (user) selectCandidate(user); return; }
       const action = event.target.closest('[data-moderator-toggle]');
       if (action) { const row = state.rows.find((item) => item.user_id === action.dataset.moderatorToggle); if (row) void toggle(row); }
     });
     renderForm();
+    void loadCandidates();
   };
 
   const start = async () => {

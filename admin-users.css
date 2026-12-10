@@ -76,3 +76,7 @@
   .admin-users-page .builder-actions { grid-template-columns: 1fr; }
   .admin-users-page .form-grid { grid-template-columns: 1fr; }
 }
+
+.moderator-email-field { position: relative; }
+.moderator-suggestions { position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; margin-top: 5px; overflow-y: auto; }
+.moderator-selected { margin: 10px 0 0; padding: 9px 11px; border: 1px solid rgba(131,229,232,.3); border-radius: 7px; background: rgba(131,229,232,.08); color: var(--admin-cyan); font-size: 11px; line-height: 1.7; }

@@ -115,7 +115,8 @@
       <section class="admin-card moderator-editor">
         <div class="moderator-editor-heading"><div><p class="admin-kicker">ACCESS POLICY</p><h3 id="moderator-form-title">توظيف مشرف جديد</h3><p id="moderator-form-help" class="dialog-help">أدخل بريد مستخدم موجود ومؤكد، ثم اختر القسم والصلاحيات.</p></div></div>
         <form id="moderator-form">
-          <div class="moderator-form-line"><label class="moderator-email-field">بريد المستخدم المؤكد<input id="moderator-email" type="email" required placeholder="moderator@example.com" autocomplete="off"></label><label class="moderator-active-field"><input id="moderator-active" type="checkbox" checked> الحساب نشط</label></div>
+          <div class="moderator-form-line"><label class="moderator-email-field">ابحث عن المستخدم المؤكد<input id="moderator-email" type="email" required placeholder="اكتب الاسم أو البريد الإلكتروني…" autocomplete="off" aria-controls="moderator-suggestions" aria-autocomplete="list"><div id="moderator-suggestions" class="user-suggestions moderator-suggestions" role="listbox" hidden></div></label><label class="moderator-active-field"><input id="moderator-active" type="checkbox" checked> الحساب نشط</label></div>
+          <p id="moderator-selected" class="moderator-selected" hidden></p>
           <div id="moderator-permissions"></div>
           <div class="dialog-actions"><button class="admin-button" id="moderator-cancel" type="button" hidden>إلغاء التعديل</button><button class="admin-button admin-button-primary" id="moderator-save" type="submit">توظيف ومنح الصلاحيات</button></div>
         </form>
@@ -165,6 +166,6 @@
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
-  <script src="./admin-moderators.js?v=admin-moderators-20261207"></script>
+  <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
 </body>
 </html>
