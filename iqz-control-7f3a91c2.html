@@ -177,6 +177,11 @@
     </form>
   </dialog>
 
+  <dialog id="media-preview-dialog" class="admin-dialog media-preview-dialog">
+    <div class="dialog-heading"><div><p class="admin-kicker">MEDIA PREVIEW</p><h2 id="media-preview-title">معاينة المحتوى</h2><p id="media-preview-meta" class="dialog-help"></p></div><button class="dialog-close" type="button" data-media-preview-close aria-label="إغلاق">×</button></div>
+    <video id="media-preview-video" controls playsinline preload="metadata"></video>
+  </dialog>
+
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
