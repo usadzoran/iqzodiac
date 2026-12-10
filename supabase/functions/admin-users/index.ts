@@ -150,7 +150,7 @@ Deno.serve(async (request: Request) => {
       const perPage = Math.max(1, Math.min(50, Math.trunc(Number(body.per_page) || 20)));
       const start = (page - 1) * perPage;
       const columns = mediaKind === "reel"
-        ? "id,author_id,caption,media_path,media_mime,media_size_bytes,duration_seconds,category_id,created_at"
+        ? "id,author_id,caption,media_path,media_mime,media_size_bytes,duration_seconds,category_id,status,created_at"
         : "id,author_id,category_id,title,description,storage_path,media_mime,media_size_bytes,status,created_at";
       const pathColumn = mediaKind === "reel" ? "media_path" : "storage_path";
       const requestedCategory = cleanText(body.category_id, 36);
@@ -196,7 +196,7 @@ Deno.serve(async (request: Request) => {
           media_mime: item.media_mime,
           media_size_bytes: item.media_size_bytes,
           duration_seconds: mediaKind === "reel" ? item.duration_seconds : null,
-          status: mediaKind === "reel" ? "published" : item.status,
+          status: String(item.status || "published"),
           category_id: item.category_id || null,
           category_name_en: String(category?.name_en || ""),
           category_name_ar: String(category?.name_ar || ""),
@@ -206,6 +206,18 @@ Deno.serve(async (request: Request) => {
         };
       });
       return reply(200, { ok: true, items: safeItems, page, per_page: perPage, has_next: items.length === perPage }, origin);
+    }
+
+    if (action === "set_media_status") {
+      const denied = requireScope(mediaSection, "moderate"); if (denied) return denied;
+      if (!isMediaKind || !uuid.test(mediaId)) return reply(400, { error: "invalid_media_id" }, origin);
+      const status = cleanText(body.status, 20);
+      if (!["pending", "published"].includes(status)) return reply(400, { error: "invalid_media_status" }, origin);
+      const { data, error } = await admin.from(mediaTable(mediaKind)).update({ status })
+        .eq("id", mediaId).select("id,status").maybeSingle();
+      if (error) return reply(502, { error: "media_status_update_failed" }, origin);
+      if (!data) return reply(404, { error: "media_not_found" }, origin);
+      return reply(200, { ok: true, status: data.status }, origin);
     }
 
     if (action === "add_media") {

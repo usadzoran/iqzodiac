@@ -80,3 +80,11 @@
 .moderator-email-field { position: relative; }
 .moderator-suggestions { position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; margin-top: 5px; overflow-y: auto; }
 .moderator-selected { margin: 10px 0 0; padding: 9px 11px; border: 1px solid rgba(131,229,232,.3); border-radius: 7px; background: rgba(131,229,232,.08); color: var(--admin-cyan); font-size: 11px; line-height: 1.7; }
+.media-intro { margin-top: 12px; }
+.media-table-card { margin-top: 12px; }
+.media-table { min-width: 900px; }
+.media-preview-cell { width: 120px; }
+.media-preview-cell video { display: block; width: 112px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 7px; background: #050914; }
+.media-preview-empty { display: block; padding: 24px 8px; border: 1px dashed var(--admin-line); border-radius: 7px; color: var(--admin-muted); font-size: 10px; text-align: center; }
+.media-status { display: inline-block; padding: 4px 8px; border-radius: 99px; background: rgba(154,230,180,.12); color: #9ae6b4; font-size: 10px; }
+.media-status-pending { background: rgba(255,196,120,.14); color: #ffd08a; }

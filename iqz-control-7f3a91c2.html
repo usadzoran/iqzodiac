@@ -34,6 +34,8 @@
     <nav class="admin-main-tabs" aria-label="أقسام لوحة الإدارة">
       <button class="admin-main-tab is-active" type="button" data-admin-view="users">المستخدمون</button>
       <button class="admin-main-tab" type="button" data-admin-view="design">تصميم الموقع</button>
+      <button class="admin-main-tab" id="reel-tab" type="button" data-admin-view="reel" data-media-kind="reel">Reels</button>
+      <button class="admin-main-tab" id="video-tab" type="button" data-admin-view="video" data-media-kind="video">Videos</button>
       <button class="admin-main-tab" id="moderators-tab" type="button" data-admin-view="moderators">المشرفون والصلاحيات</button>
     </nav>
 
@@ -76,6 +78,20 @@
         <div id="users-empty" class="admin-empty" hidden>لا توجد نتائج مطابقة.</div>
         <div class="admin-pagination"><button class="admin-button" id="users-prev" type="button" disabled>السابق</button><span id="users-page-number">الصفحة 1</span><button class="admin-button" id="users-next" type="button" disabled>التالي</button></div>
       </section>
+    </section>
+
+    <section id="reel-content" data-admin-view-panel="reel" hidden>
+      <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">REELS MODERATION</p><h2>مراقبة Reels</h2><p>راجع كل المقاطع المنشورة، واعرض الناشر ووقت النشر، ثم انشر أو علّق أو احذف المحتوى وأرسل تنبيهًا لصاحبه.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
+      <div class="builder-status" id="reel-status" role="status" aria-live="polite">اختر تبويب Reels لتحميل المحتوى.</div>
+      <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Reels المعروضة</span><strong id="reel-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
+      <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="reel-table-body"></tbody></table></div><div id="reel-empty" class="admin-empty" hidden>لا توجد Reels.</div></section>
+    </section>
+
+    <section id="video-content" data-admin-view-panel="video" hidden>
+      <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">VIDEOS MODERATION</p><h2>مراقبة Videos</h2><p>طبّق نفس إجراءات المراقبة على مكتبة الفيديوهات: النشر، التعليق للمراجعة، الحذف، وإرسال إشعار لصاحب الفيديو.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
+      <div class="builder-status" id="video-status" role="status" aria-live="polite">اختر تبويب Videos لتحميل المحتوى.</div>
+      <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Videos المعروضة</span><strong id="video-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
+      <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="video-table-body"></tbody></table></div><div id="video-empty" class="admin-empty" hidden>لا توجد Videos.</div></section>
     </section>
 
     <section id="design-content" data-admin-view-panel="design" hidden>
@@ -167,5 +183,6 @@
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
   <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
+  <script src="./admin-media.js?v=admin-media-20261210"></script>
 </body>
 </html>
