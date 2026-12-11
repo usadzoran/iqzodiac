@@ -41,6 +41,7 @@
     $('#admin-content').hidden = true;
     $('#admin-section-directory').hidden = true;
     $('#refresh-users').hidden = true;
+    $('#admin-logout').hidden = true;
     document.querySelector('.admin-main-tabs')?.classList.add('is-auth-unverified');
     const box = $('#admin-error');
     box.textContent = message;
@@ -53,6 +54,7 @@
     $('#admin-section-directory').hidden = true;
     $('#admin-content').hidden = true;
     $('#refresh-users').hidden = true;
+    $('#admin-logout').hidden = true;
     document.querySelector('.admin-main-tabs')?.classList.add('is-auth-unverified');
     $('#admin-login-card').hidden = false;
   };
@@ -248,6 +250,18 @@
   };
 
   const bind = () => {
+    $('#admin-logout').addEventListener('click', async () => {
+      const button = $('#admin-logout');
+      button.disabled = true;
+      try {
+        const { error } = await state.client.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+        window.location.reload();
+      } catch (_) {
+        toast('تعذر تسجيل الخروج. حاول مرة أخرى.', true);
+        button.disabled = false;
+      }
+    });
     $('#refresh-users').addEventListener('click', () => void loadUsers(state.page));
     $('#users-prev').addEventListener('click', () => void loadUsers(state.page - 1));
     $('#users-next').addEventListener('click', () => void loadUsers(state.page + 1));
@@ -291,6 +305,7 @@
         $('#admin-login-status').dataset.state = 'error';
         return;
       }
+      $('#admin-logout').hidden = false;
       $('#admin-login-card').hidden = true;
       document.querySelector('.admin-main-tabs')?.classList.remove('is-auth-unverified');
       $('#admin-loading').hidden = true; $('#admin-content').hidden = false; bind();
