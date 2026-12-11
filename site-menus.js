@@ -24,6 +24,7 @@
       const anchor = document.createElement('a');
       anchor.textContent = local(item, 'label');
       anchor.href = item.href;
+      if (url.origin === window.location.origin && url.pathname === window.location.pathname) anchor.setAttribute('aria-current', 'page');
       if (url.protocol === 'https:' && url.origin !== window.location.origin) {
         anchor.target = '_blank';
         anchor.rel = 'noopener noreferrer';
@@ -74,7 +75,9 @@
         wrap.className = 'managed-site-menus managed-top-menus';
         wrap.dataset.managedMenusLocation = 'top';
         wrap.setAttribute('aria-label', language() === 'ar' ? 'قوائم الموقع العلوية' : 'Site top menus');
-        document.body.prepend(wrap);
+        const anchor = document.querySelector('[data-site-top-menu]');
+        if (anchor) anchor.append(wrap);
+        else document.body.prepend(wrap);
       }
       const group = document.createElement('section');
       group.className = 'managed-site-menu';
