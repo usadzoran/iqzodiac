@@ -117,6 +117,18 @@
     }
   };
 
+  const selectKind = (kind, shouldLoad = true) => {
+    if (!['reel', 'video'].includes(kind)) return;
+    state.kind = kind;
+    document.querySelectorAll('[data-media-kind]').forEach((item) => {
+      const active = item.dataset.mediaKind === kind;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('[data-media-panel]').forEach((panel) => { panel.hidden = panel.dataset.mediaPanel !== kind; });
+    if (shouldLoad) void load(1);
+  };
+
   const changeStatus = async (id, status) => {
     try { await invoke('set_media_status', { media_id: id, status }); toast(status === 'pending' ? 'تم تحويل المحتوى إلى قيد المراجعة.' : 'تم نشر المحتوى.'); await load(state.page); }
     catch (error) { toast(explain(error), true); }
@@ -190,11 +202,7 @@
   };
 
   const bind = () => {
-    document.querySelectorAll('[data-media-kind]').forEach((button) => button.addEventListener('click', () => {
-      state.kind = button.dataset.mediaKind;
-      document.querySelectorAll('[data-media-kind]').forEach((item) => item.classList.toggle('is-active', item === button));
-      void load(1);
-    }));
+    document.querySelectorAll('[data-media-kind]').forEach((button) => button.addEventListener('click', () => selectKind(button.dataset.mediaKind)));
     document.querySelectorAll('[data-media-refresh]').forEach((button) => button.addEventListener('click', () => void load(state.page)));
     document.querySelectorAll('[data-media-category-create]').forEach((button) => button.addEventListener('click', () => { if (can('create')) openCategoryDialog(); }));
     $('#media-category-form')?.addEventListener('submit', (event) => void createCategory(event));
@@ -218,14 +226,16 @@
       const { data, error } = await state.client.rpc('iqzodiac_my_admin_panel_access');
       if (error) throw error;
       state.access = data || {};
+      const availableKinds = [];
       ['reel', 'video'].forEach((kind) => {
         const section = kind === 'reel' ? 'reels' : 'videos';
         const allowed = state.access.role === 'owner' || ['view', 'edit', 'create', 'moderate', 'reports'].some((permission) => state.access.sections?.[section]?.[permission]);
-        if (!allowed) { $(`#${kind}-tab`)?.remove(); $(`#${kind}-content`)?.remove(); }
+        if (!allowed) { $(`#${kind}-media-tab`)?.remove(); $(`#${kind}-content`)?.remove(); }
+        else availableKinds.push(kind);
       });
+      if (!availableKinds.length) { $('#media-tab')?.remove(); $('#media-content')?.remove(); return; }
       bind();
-      renderCategories();
-      if (document.querySelector('[data-media-kind].is-active')) void load(1);
+      selectKind(availableKinds.includes('reel') ? 'reel' : availableKinds[0]);
     } catch (error) { toast(explain(error), true); }
   };
   window.addEventListener('load', () => { if (window.IQZodiacSupabase?.ready) void start(); }, { once: true });

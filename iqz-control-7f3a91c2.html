@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
-  <link rel="stylesheet" href="./admin-users.css?v=admin-vip-categories-20261210" />
+  <link rel="stylesheet" href="./admin-users.css?v=media-tab-20261211" />
   <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
 </head>
 <body class="admin-users-page">
@@ -34,8 +34,7 @@
     <nav class="admin-main-tabs" aria-label="أقسام لوحة الإدارة">
       <button class="admin-main-tab is-active" type="button" data-admin-view="users">المستخدمون</button>
       <button class="admin-main-tab" type="button" data-admin-view="design">تصميم الموقع</button>
-      <button class="admin-main-tab" id="reel-tab" type="button" data-admin-view="reel" data-media-kind="reel">Reels</button>
-      <button class="admin-main-tab" id="video-tab" type="button" data-admin-view="video" data-media-kind="video">Videos</button>
+      <button class="admin-main-tab" id="media-tab" type="button" data-admin-view="media">Media</button>
       <button class="admin-main-tab" id="moderators-tab" type="button" data-admin-view="moderators">المشرفون والصلاحيات</button>
       <button class="admin-main-tab" id="vip-tab" type="button" data-admin-view="vip">VIP</button>
     </nav>
@@ -81,7 +80,12 @@
       </section>
     </section>
 
-    <section id="reel-content" data-admin-view-panel="reel" hidden>
+    <section id="media-content" data-admin-view-panel="media" hidden>
+      <nav class="media-subtabs" aria-label="اختيار قسم الوسائط">
+        <button class="media-subtab is-active" id="reel-media-tab" type="button" data-media-kind="reel" aria-pressed="true">Reels</button>
+        <button class="media-subtab" id="video-media-tab" type="button" data-media-kind="video" aria-pressed="false">Videos</button>
+      </nav>
+    <section id="reel-content" data-media-panel="reel">
       <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">REELS MODERATION</p><h2>مراقبة Reels</h2><p>راجع كل المقاطع المنشورة، واعرض الناشر ووقت النشر، ثم انشر أو علّق أو احذف المحتوى وأرسل تنبيهًا لصاحبه.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
       <div class="builder-status" id="reel-status" role="status" aria-live="polite">اختر تبويب Reels لتحميل المحتوى.</div>
       <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Reels المعروضة</span><strong id="reel-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
@@ -89,12 +93,13 @@
       <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="reel-table-body"></tbody></table></div><div id="reel-empty" class="admin-empty" hidden>لا توجد Reels.</div></section>
     </section>
 
-    <section id="video-content" data-admin-view-panel="video" hidden>
+    <section id="video-content" data-media-panel="video" hidden>
       <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">VIDEOS MODERATION</p><h2>مراقبة Videos</h2><p>طبّق نفس إجراءات المراقبة على مكتبة الفيديوهات: النشر، التعليق للمراجعة، الحذف، وإرسال إشعار لصاحب الفيديو.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
       <div class="builder-status" id="video-status" role="status" aria-live="polite">اختر تبويب Videos لتحميل المحتوى.</div>
       <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Videos المعروضة</span><strong id="video-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
       <section class="admin-card media-category-card"><div class="media-category-heading"><div><p class="admin-kicker">CATEGORY FILTER</p><h3>تصنيفات Videos</h3></div><button class="admin-button admin-button-primary" type="button" data-media-category-create hidden>＋ إنشاء تصنيف</button></div><div id="video-categories" class="media-category-list" role="group" aria-label="تصنيفات Videos"></div></section>
       <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="video-table-body"></tbody></table></div><div id="video-empty" class="admin-empty" hidden>لا توجد Videos.</div></section>
+    </section>
     </section>
 
     <section id="design-content" data-admin-view-panel="design" hidden>
@@ -222,7 +227,7 @@
   <script src="./admin-users.js?v=admin-users-rebuild-20261207"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
   <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
-  <script src="./admin-media.js?v=admin-media-categories-20261210"></script>
+  <script src="./admin-media.js?v=media-tab-20261211"></script>
   <script src="./admin-vip.js?v=admin-vip-20261210"></script>
 </body>
 </html>
