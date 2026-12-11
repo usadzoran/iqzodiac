@@ -37,10 +37,24 @@
 
   const showError = (message) => {
     $('#admin-loading').hidden = true;
+    $('#admin-login-card').hidden = true;
     $('#admin-content').hidden = true;
+    $('#admin-section-directory').hidden = true;
+    $('#refresh-users').hidden = true;
+    document.querySelector('.admin-main-tabs')?.classList.add('is-auth-unverified');
     const box = $('#admin-error');
     box.textContent = message;
     box.hidden = false;
+  };
+
+  const showLogin = () => {
+    $('#admin-loading').hidden = true;
+    $('#admin-error').hidden = true;
+    $('#admin-section-directory').hidden = true;
+    $('#admin-content').hidden = true;
+    $('#refresh-users').hidden = true;
+    document.querySelector('.admin-main-tabs')?.classList.add('is-auth-unverified');
+    $('#admin-login-card').hidden = false;
   };
 
   const invoke = async (action, payload = {}) => {
@@ -265,9 +279,20 @@
   const start = async () => {
     try {
       state.client = await window.IQZodiacSupabase.ready;
+      const { data: sessionData, error: sessionError } = await state.client.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData?.session) { showLogin(); return; }
       const { data: access, error: accessError } = await state.client.rpc('iqzodiac_my_admin_panel_access');
       if (accessError) throw accessError;
       state.access = access || { role: 'none', sections: {} };
+      if (!['owner', 'moderator'].includes(state.access.role)) {
+        showLogin();
+        $('#admin-login-status').textContent = 'هذا الحساب غير مخول للوصول إلى لوحة الإدارة.';
+        $('#admin-login-status').dataset.state = 'error';
+        return;
+      }
+      $('#admin-login-card').hidden = true;
+      document.querySelector('.admin-main-tabs')?.classList.remove('is-auth-unverified');
       $('#admin-loading').hidden = true; $('#admin-content').hidden = false; bind();
       if (state.access.role !== 'owner') {
         document.querySelector('[data-admin-view="users"]')?.remove();
@@ -277,6 +302,7 @@
         else { showError('لا توجد أقسام مسموحة لهذا الحساب في لوحة الإدارة.'); }
         return;
       }
+      $('#refresh-users').hidden = false;
       $('#admin-section-directory').hidden = false;
       document.dispatchEvent(new Event('iqz:admin-owner-ready'));
       await loadUsers(1);
