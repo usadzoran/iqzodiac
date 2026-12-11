@@ -277,6 +277,7 @@
         else { showError('لا توجد أقسام مسموحة لهذا الحساب في لوحة الإدارة.'); }
         return;
       }
+      $('#admin-section-directory').hidden = false;
       await loadUsers(1);
     } catch (error) { showError(explainError(error)); }
   };
