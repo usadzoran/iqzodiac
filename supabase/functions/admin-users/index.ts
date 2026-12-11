@@ -211,6 +211,7 @@ Deno.serve(async (request: Request) => {
       const payload = moviePayload(body, sourceType, actorId);
       if (!payload) return reply(400, { error: "movie_title_required" }, origin);
       if (sourceType === 'iframe' && !payload.embed_url) return reply(400, { error: "movie_embed_required" }, origin);
+      if (['iframe', 'upload'].includes(sourceType) && body.rights_confirmed !== true) return reply(400, { error: "movie_rights_required" }, origin);
       if (sourceType === 'upload') {
         const storagePath = cleanText(body.storage_path, 500);
         const mediaMime = cleanText(body.media_mime, 100).toLowerCase();
