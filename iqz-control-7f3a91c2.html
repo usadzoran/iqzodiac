@@ -84,6 +84,7 @@
       <nav class="media-subtabs" aria-label="اختيار قسم الوسائط">
         <button class="media-subtab is-active" id="reel-media-tab" type="button" data-media-kind="reel" aria-pressed="true">Reels</button>
         <button class="media-subtab" id="video-media-tab" type="button" data-media-kind="video" aria-pressed="false">Videos</button>
+        <button class="media-subtab" id="movie-media-tab" type="button" data-media-kind="movie" aria-pressed="false">Movies</button>
       </nav>
     <section id="reel-content" data-media-panel="reel">
       <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">REELS MODERATION</p><h2>مراقبة Reels</h2><p>راجع كل المقاطع المنشورة، واعرض الناشر ووقت النشر، ثم انشر أو علّق أو احذف المحتوى وأرسل تنبيهًا لصاحبه.</p></div><div class="builder-actions"><button class="admin-button" type="button" data-media-refresh>تحديث القائمة</button></div></section>
@@ -99,6 +100,37 @@
       <div class="admin-summary-row"><article class="admin-card admin-stat"><span>Videos المعروضة</span><strong id="video-count">0</strong></article><article class="admin-card admin-stat"><span>صلاحية الحذف</span><strong>✓</strong></article><article class="admin-card admin-stat"><span>صلاحية التنبيه</span><strong>✓</strong></article></div>
       <section class="admin-card media-category-card"><div class="media-category-heading"><div><p class="admin-kicker">CATEGORY FILTER</p><h3>تصنيفات Videos</h3></div><button class="admin-button admin-button-primary" type="button" data-media-category-create hidden>＋ إنشاء تصنيف</button></div><div id="video-categories" class="media-category-list" role="group" aria-label="تصنيفات Videos"></div></section>
       <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>المعاينة</th><th>المحتوى والناشر</th><th>الحالة والوقت</th><th>الإجراءات</th></tr></thead><tbody id="video-table-body"></tbody></table></div><div id="video-empty" class="admin-empty" hidden>لا توجد Videos.</div></section>
+    </section>
+
+    <section id="movie-content" data-media-panel="movie" hidden>
+      <section class="admin-card builder-intro media-intro"><div><p class="admin-kicker">MOVIES LIBRARY</p><h2>إدارة الأفلام</h2><p>أضف فيلمًا من API بصيغة JSON، أو رابط iframe، أو ارفع ملف فيديو من الكمبيوتر. لا تُقبل إلا روابط HTTPS وملفات الفيديو المسموحة.</p></div><div class="builder-actions"><button class="admin-button" id="movie-refresh" type="button">تحديث القائمة</button></div></section>
+      <div class="builder-status" id="movie-status" role="status" aria-live="polite">اختر تبويب Movies لبدء التحميل.</div>
+      <div class="admin-summary-row"><article class="admin-card admin-stat"><span>الأفلام المعروضة</span><strong id="movie-count">0</strong></article><article class="admin-card admin-stat"><span>المصدر</span><strong>API</strong></article><article class="admin-card admin-stat"><span>التخزين</span><strong>✓</strong></article></div>
+      <section class="admin-card admin-toolbar-card movie-manager-card">
+        <div class="media-category-heading"><div><p class="admin-kicker">IMPORT MOVIES</p><h3>جلب قائمة من API</h3></div></div>
+        <div class="admin-search-line"><input id="movie-api-url" type="url" placeholder="https://example.com/movies.json" inputmode="url"><button class="admin-button admin-button-primary" id="movie-api-import" type="button">استيراد JSON</button></div>
+        <p id="movie-api-status" class="dialog-status" role="status"></p>
+      </section>
+      <section class="admin-card movie-manager-card"><div class="media-category-heading"><div><p class="admin-kicker">ADD MOVIE</p><h3>إضافة فيلم</h3></div></div>
+        <form id="movie-form" class="form-grid" style="margin-top:14px">
+          <label>مصدر الفيلم<select id="movie-source" name="source_type"><option value="iframe">iframe</option><option value="upload">رفع من الكمبيوتر</option></select></label>
+          <label>العنوان<input name="title" required maxlength="180"></label>
+          <label>السنة<input name="year" type="number" min="1888" max="2200"></label>
+          <label>التقييم<input name="rating" type="number" min="0" max="10" step="0.1"></label>
+          <label>التصنيف<input name="genre" placeholder="Action, Drama"></label>
+          <label>رابط الصورة<input name="image_url" type="url" placeholder="https://..."></label>
+          <label>رابط الصورة الكبيرة<input name="big_image_url" type="url" placeholder="https://..."></label>
+          <label>رابط IMDb<input name="imdb_link" type="url" placeholder="https://www.imdb.com/..."></label>
+          <label data-movie-source="iframe">رابط iframe<input id="movie-embed-url" name="embed_url" type="url" placeholder="https://player.example.com/embed/..."></label>
+          <label data-movie-source="upload" hidden>ملف الفيديو<input id="movie-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska"></label>
+          <label style="grid-column:1/-1">الوصف<textarea name="description" maxlength="5000" rows="3"></textarea></label>
+          <label style="grid-column:1/-1"><input id="movie-rights" type="checkbox"> أؤكد أن لدي حق نشر هذا المحتوى أو الإذن باستخدامه</label>
+          <div style="grid-column:1/-1"><iframe id="movie-iframe-preview" title="معاينة iframe" hidden style="width:100%;min-height:260px;border:1px solid var(--admin-line);border-radius:8px"></iframe></div>
+          <p id="movie-form-status" class="dialog-status" style="grid-column:1/-1" role="status"></p>
+          <div class="dialog-actions" style="grid-column:1/-1"><button class="admin-button admin-button-primary" id="movie-save" type="submit">حفظ الفيلم</button></div>
+        </form>
+      </section>
+      <section class="admin-card admin-table-card media-table-card"><div class="admin-table-scroll"><table class="admin-users-table media-table"><thead><tr><th>الصورة</th><th>الفيلم</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="movie-table-body"></tbody></table></div><div id="movie-empty" class="admin-empty" hidden>لا توجد أفلام.</div></section>
     </section>
     </section>
 
@@ -228,6 +260,7 @@
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
   <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
   <script src="./admin-media.js?v=media-tab-20261211"></script>
+  <script src="./admin-movies.js?v=movies-admin-20261211"></script>
   <script src="./admin-vip.js?v=admin-vip-20261210"></script>
 </body>
 </html>

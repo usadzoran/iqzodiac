@@ -161,6 +161,108 @@ Deno.serve(async (request: Request) => {
       return reply(200, { ok: true, user_id: userId, removed: true }, origin);
     }
 
+    const movieSection = "movies";
+    const movieBucket = "iqzodiac-movies";
+    const movieId = cleanText(body.movie_id, 36);
+    const movieUrl = (value: unknown, max = 2000) => {
+      const valueText = cleanText(value, max);
+      if (!valueText) return "";
+      try { const parsed = new URL(valueText); if (!['http:', 'https:'].includes(parsed.protocol)) return ""; return parsed.toString(); } catch { return ""; }
+    };
+    const movieGenres = (value: unknown) => Array.isArray(value)
+      ? value.map((item) => cleanText(item, 60)).filter(Boolean).slice(0, 12)
+      : cleanText(value, 500).split(',').map((item) => item.trim().slice(0, 60)).filter(Boolean).slice(0, 12);
+    const moviePayload = (item: Record<string, unknown>, sourceType: string, createdBy: string) => {
+      const title = cleanText(item.title || item.name, 180);
+      if (!title) return null;
+      const yearNumber = Number(item.year || item.release_year);
+      const ratingNumber = Number(item.rating || item.vote_average);
+      return {
+        title,
+        description: cleanText(item.description || item.overview, 5000),
+        image_url: movieUrl(item.image || item.poster || item.poster_path, 1200),
+        big_image_url: movieUrl(item.big_image || item.backdrop || item.backdrop_path || item.image, 1200),
+        year: Number.isInteger(yearNumber) && yearNumber >= 1888 && yearNumber <= 2200 ? yearNumber : null,
+        rating: Number.isFinite(ratingNumber) && ratingNumber >= 0 && ratingNumber <= 10 ? Number(ratingNumber.toFixed(1)) : null,
+        genre: movieGenres(item.genre || item.genres),
+        imdb_link: movieUrl(item.imdb_link || item.imdb_url || item.imdb, 1200),
+        source_type: sourceType,
+        embed_url: movieUrl(item.embed_url || item.iframe || item.url, 2000),
+        source_url: movieUrl(item.source_url, 2000),
+        created_by: createdBy,
+        status: 'published',
+      };
+    };
+
+    if (action === "list_movies") {
+      const denied = requireScope(movieSection, "view"); if (denied) return denied;
+      const page = Math.max(1, Math.min(10000, Math.trunc(Number(body.page) || 1)));
+      const perPage = Math.max(1, Math.min(50, Math.trunc(Number(body.per_page) || 24)));
+      const { data, error } = await admin.from("movies").select("id,title,description,image_url,big_image_url,year,rating,genre,imdb_link,source_type,embed_url,storage_path,media_mime,media_size_bytes,source_url,status,created_at,updated_at").order("created_at", { ascending: false }).range((page - 1) * perPage, page * perPage - 1);
+      if (error) return reply(502, { error: "movie_list_unavailable" }, origin);
+      const items = (data || []).map((item: Record<string, unknown>) => ({ ...item, video_url: item.storage_path ? admin.storage.from(movieBucket).getPublicUrl(String(item.storage_path)).data.publicUrl : "" }));
+      return reply(200, { ok: true, items, page, per_page: perPage, has_next: items.length === perPage }, origin);
+    }
+
+    if (action === "create_movie") {
+      const denied = requireScope(movieSection, "create"); if (denied) return denied;
+      const sourceType = cleanText(body.source_type, 20);
+      if (!['api', 'iframe', 'upload'].includes(sourceType)) return reply(400, { error: "invalid_movie_source" }, origin);
+      const payload = moviePayload(body, sourceType, actorId);
+      if (!payload) return reply(400, { error: "movie_title_required" }, origin);
+      if (sourceType === 'iframe' && !payload.embed_url) return reply(400, { error: "movie_embed_required" }, origin);
+      if (sourceType === 'upload') {
+        const storagePath = cleanText(body.storage_path, 500);
+        const mediaMime = cleanText(body.media_mime, 100).toLowerCase();
+        const mediaBytes = Math.trunc(Number(body.media_size_bytes));
+        if (!storagePath.startsWith(`${actorId}/movies/`) || storagePath.includes('..') || !/^[A-Za-z0-9._/-]+$/.test(storagePath) || !['video/mp4','video/webm','video/quicktime','video/x-matroska'].includes(mediaMime) || !Number.isFinite(mediaBytes) || mediaBytes < 1 || mediaBytes > 2147483648) return reply(400, { error: "invalid_movie_file" }, origin);
+        payload.storage_path = storagePath; payload.media_mime = mediaMime; payload.media_size_bytes = mediaBytes;
+      }
+      const { data, error } = await admin.from('movies').insert(payload).select('id').single();
+      if (error || !data) return reply(502, { error: "movie_create_failed" }, origin);
+      return reply(200, { ok: true, movie_id: data.id }, origin);
+    }
+
+    if (action === "import_movies_api") {
+      const denied = requireScope(movieSection, "create"); if (denied) return denied;
+      const apiUrl = movieUrl(body.api_url, 2000);
+      if (!apiUrl || !apiUrl.startsWith('https://')) return reply(400, { error: "invalid_movie_api_url" }, origin);
+      try {
+        const response = await fetch(apiUrl, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+        if (!response.ok) return reply(502, { error: "movie_api_unavailable" }, origin);
+        const json = await response.json();
+        const list = Array.isArray(json) ? json : (Array.isArray(json?.results) ? json.results : (Array.isArray(json?.data) ? json.data : []));
+        const rows = list.slice(0, 50).map((item: unknown) => moviePayload({ ...(item as Record<string, unknown>), source_url: apiUrl }, 'api', actorId)).filter(Boolean);
+        if (!rows.length) return reply(400, { error: "movie_api_empty" }, origin);
+        const { data, error } = await admin.from('movies').insert(rows).select('id');
+        if (error) return reply(502, { error: "movie_import_failed" }, origin);
+        return reply(200, { ok: true, imported: data?.length || 0 }, origin);
+      } catch (error) { console.error('movie_api_import_failed', error); return reply(502, { error: "movie_api_unavailable" }, origin); }
+    }
+
+    if (action === "set_movie_status") {
+      const denied = requireScope(movieSection, "moderate"); if (denied) return denied;
+      if (!uuid.test(movieId)) return reply(400, { error: "invalid_movie_id" }, origin);
+      const status = cleanText(body.status, 20);
+      if (!['pending','published','hidden'].includes(status)) return reply(400, { error: "invalid_movie_status" }, origin);
+      const { data, error } = await admin.from('movies').update({ status, updated_at: new Date().toISOString() }).eq('id', movieId).select('id,status').maybeSingle();
+      if (error) return reply(502, { error: "movie_status_update_failed" }, origin);
+      if (!data) return reply(404, { error: "movie_not_found" }, origin);
+      return reply(200, { ok: true, status: data.status }, origin);
+    }
+
+    if (action === "delete_movie") {
+      const denied = requireScope(movieSection, "moderate"); if (denied) return denied;
+      if (!uuid.test(movieId)) return reply(400, { error: "invalid_movie_id" }, origin);
+      const { data: target, error: lookupError } = await admin.from('movies').select('id,storage_path').eq('id', movieId).maybeSingle();
+      if (lookupError) return reply(502, { error: "movie_lookup_failed" }, origin);
+      if (!target) return reply(404, { error: "movie_not_found" }, origin);
+      const { error } = await admin.from('movies').delete().eq('id', movieId);
+      if (error) return reply(502, { error: "movie_delete_failed" }, origin);
+      if (target.storage_path) await admin.storage.from(movieBucket).remove([String(target.storage_path)]);
+      return reply(200, { ok: true, deleted: true }, origin);
+    }
+
     const mediaKind = cleanText(body.media_type, 16);
     const isMediaKind = mediaKind === "reel" || mediaKind === "video";
     const mediaTable = (kind: string) => kind === "reel" ? "reels" : "videos";

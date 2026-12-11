@@ -233,7 +233,11 @@
         if (!allowed) { $(`#${kind}-media-tab`)?.remove(); $(`#${kind}-content`)?.remove(); }
         else availableKinds.push(kind);
       });
-      if (!availableKinds.length) { $('#media-tab')?.remove(); $('#media-content')?.remove(); return; }
+      if (!availableKinds.length) {
+        const moviesAllowed = state.access.role === 'owner' || ['view', 'edit', 'create', 'moderate', 'reports'].some((permission) => state.access.sections?.movies?.[permission]);
+        if (!moviesAllowed) { $('#media-tab')?.remove(); $('#media-content')?.remove(); }
+        return;
+      }
       bind();
       selectKind(availableKinds.includes('reel') ? 'reel' : availableKinds[0]);
     } catch (error) { toast(explain(error), true); }
