@@ -11,6 +11,8 @@
     categoryId: { reel: '', video: '' },
     page: 1,
     loading: false,
+    editingCategory: null,
+    editingKind: null,
   };
   const labels = { reel: 'Reels', video: 'Videos' };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
@@ -44,6 +46,8 @@
     media_list_unavailable: 'تعذر تحميل المحتوى.',
     category_list_unavailable: 'تعذر تحميل التصنيفات.',
     category_create_failed: 'تعذر إنشاء التصنيف.',
+    category_update_failed: 'تعذر تعديل التصنيف.',
+    category_delete_failed: 'تعذر حذف التصنيف.',
     media_category_update_failed: 'تعذر إسناد المحتوى إلى هذا التصنيف.',
     category_lookup_failed: 'تعذر التحقق من التصنيف.',
     category_not_found: 'التصنيف المحدد غير موجود.',
@@ -64,7 +68,8 @@
       const id = String(category.id || '');
       if (!id) continue;
       const inactive = category.is_active === false;
-      buttons.push(`<button type="button" class="media-category-chip${selected === id ? ' is-active' : ''}${inactive ? ' is-inactive' : ''}" data-media-category="${escapeHTML(id)}" aria-pressed="${selected === id ? 'true' : 'false'}">${escapeHTML(categoryName(category))}${inactive ? '<small>غير نشط</small>' : ''}</button>`);
+      const manage = can('edit') ? `<div class="media-category-manage"><button type="button" class="admin-action" data-media-category-edit="${escapeHTML(id)}" aria-label="تعديل ${escapeHTML(categoryName(category))}">تعديل</button><button type="button" class="admin-action admin-action-danger" data-media-category-delete="${escapeHTML(id)}" aria-label="حذف ${escapeHTML(categoryName(category))}">حذف</button></div>` : '';
+      buttons.push(`<div class="media-category-item"><button type="button" class="media-category-chip${selected === id ? ' is-active' : ''}${inactive ? ' is-inactive' : ''}" data-media-category="${escapeHTML(id)}" aria-pressed="${selected === id ? 'true' : 'false'}">${escapeHTML(categoryName(category))}${inactive ? '<small>غير نشط</small>' : ''}</button>${manage}</div>`);
     }
     container.innerHTML = buttons.join('');
     const createButton = document.querySelector(`#${state.kind}-content [data-media-category-create]`);
@@ -166,49 +171,78 @@
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
     void video.play().catch(() => {});
   };
-  const openCategoryDialog = () => {
+  const openCategoryDialog = (category = null) => {
     const dialog = $('#media-category-dialog');
     const form = $('#media-category-form');
-    $('#media-category-title').textContent = `إنشاء تصنيف لـ ${labels[state.kind]}`;
+    state.editingCategory = category;
+    state.editingKind = category ? state.kind : null;
+    $('#media-category-title').textContent = `${category ? 'تعديل' : 'إنشاء'} تصنيف لـ ${labels[state.kind]}`;
     $('#media-category-status').textContent = '';
     form.reset();
+    form.elements.name_en.value = category?.name_en || '';
+    form.elements.name_ar.value = category?.name_ar || '';
+    $('#media-category-save').textContent = category ? 'حفظ التغييرات' : 'إنشاء التصنيف';
     if (dialog?.showModal) dialog.showModal(); else dialog?.setAttribute('open', '');
     form.querySelector('[name="name_ar"]')?.focus();
   };
   const closeCategoryDialog = () => { const dialog = $('#media-category-dialog'); dialog?.close?.(); dialog?.removeAttribute('open'); };
-  const createCategory = async (event) => {
+  const saveCategory = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const button = $('#media-category-save');
     const values = Object.fromEntries(new FormData(form).entries());
     button.disabled = true;
-    $('#media-category-status').textContent = 'جارٍ إنشاء التصنيف…';
+    const editing = state.editingCategory;
+    const kind = state.editingKind || state.kind;
+    $('#media-category-status').textContent = editing ? 'جارٍ حفظ التغييرات…' : 'جارٍ إنشاء التصنيف…';
     try {
-      const result = await invoke('create_category', {
-        name_en: String(values.name_en || '').trim(),
-        name_ar: String(values.name_ar || '').trim(),
-        sort_order: (state.categories[state.kind] || []).length,
-      });
-      const createdId = String(result.category?.id || '');
-      if (createdId) state.categoryId[state.kind] = createdId;
+      const names = { name_en: String(values.name_en || '').trim(), name_ar: String(values.name_ar || '').trim() };
+      if (editing) {
+        await invoke('update_category', { ...names, media_type: kind, category_id: editing.id, is_active: editing.is_active !== false, sort_order: editing.sort_order || 0 });
+      } else {
+        const result = await invoke('create_category', { ...names, media_type: kind, sort_order: (state.categories[kind] || []).length });
+        const createdId = String(result.category?.id || '');
+        if (createdId) state.categoryId[kind] = createdId;
+      }
       closeCategoryDialog();
-      toast(`تم إنشاء التصنيف في ${labels[state.kind]}.`);
-      await load(1);
+      state.editingCategory = null;
+      state.editingKind = null;
+      toast(editing ? `تم تعديل التصنيف في ${labels[kind]}.` : `تم إنشاء التصنيف في ${labels[kind]}.`);
+      if (state.kind === kind) await load(1);
     } catch (error) {
       $('#media-category-status').textContent = explain(error);
     } finally {
       button.disabled = false;
     }
   };
+  const deleteCategory = async (id) => {
+    const category = (state.categories[state.kind] || []).find((item) => String(item.id) === String(id));
+    if (!category || !can('edit')) return;
+    if (!window.confirm(`حذف التصنيف «${categoryName(category)}»؟ سيبقى المحتوى موجودًا لكنه سيصبح بلا تصنيف.`)) return;
+    try {
+      const { data, error } = await state.client.functions.invoke('admin-delete-media-category', { body: { media_type: state.kind, category_id: id } });
+      if (error) {
+        let message = error.message;
+        try { message = (await error.context?.json?.())?.error || message; } catch (_) {}
+        throw new Error(message || 'category_delete_failed');
+      }
+      if (!data?.ok) throw new Error(data?.error || 'category_delete_failed');
+      if (String(state.categoryId[state.kind]) === String(id)) state.categoryId[state.kind] = '';
+      toast(`تم حذف التصنيف من ${labels[state.kind]}.`);
+      await load(1);
+    } catch (error) { toast(explain(error), true); }
+  };
 
   const bind = () => {
     document.querySelectorAll('[data-media-kind]').forEach((button) => button.addEventListener('click', () => selectKind(button.dataset.mediaKind)));
     document.querySelectorAll('[data-media-refresh]').forEach((button) => button.addEventListener('click', () => void load(state.page)));
     document.querySelectorAll('[data-media-category-create]').forEach((button) => button.addEventListener('click', () => { if (can('create')) openCategoryDialog(); }));
-    $('#media-category-form')?.addEventListener('submit', (event) => void createCategory(event));
+    $('#media-category-form')?.addEventListener('submit', (event) => void saveCategory(event));
     document.querySelectorAll('[data-media-category-close]').forEach((button) => button.addEventListener('click', closeCategoryDialog));
     document.addEventListener('click', (event) => {
       const category = event.target.closest('[data-media-category]');
+      const categoryEdit = event.target.closest('[data-media-category-edit]'); if (categoryEdit) { const item = state.categories[state.kind].find((entry) => String(entry.id) === categoryEdit.dataset.mediaCategoryEdit); if (item) openCategoryDialog(item); return; }
+      const categoryDelete = event.target.closest('[data-media-category-delete]'); if (categoryDelete) { void deleteCategory(categoryDelete.dataset.mediaCategoryDelete); return; }
       if (category) { state.categoryId[state.kind] = category.dataset.mediaCategory || ''; renderCategories(); void load(1); return; }
       const categorySave = event.target.closest('[data-media-category-save]'); if (categorySave) { void setCategory(categorySave.dataset.mediaCategorySave, categorySave); return; }
       const preview = event.target.closest('[data-media-preview]'); if (preview) { openPreview(preview.dataset.mediaPreview); return; }
