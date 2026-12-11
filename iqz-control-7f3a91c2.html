@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
   <link rel="stylesheet" href="./admin-users.css?v=admin-sections-20261211" />
   <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
-  <link rel="stylesheet" href="./admin-sections.css?v=admin-sections-20261211" />
+  <link rel="stylesheet" href="./admin-sections.css?v=admin-section-tabs-20261211" />
 </head>
 <body class="admin-users-page">
   <div class="aurora aurora-one" aria-hidden="true"></div>
@@ -23,8 +23,8 @@
     <header class="admin-users-header">
       <div>
         <p class="admin-eyebrow"><span aria-hidden="true"></span> IQZODIAC · ADMIN</p>
-        <h1>إدارة <strong>المستخدمين</strong></h1>
-        <p class="admin-subtitle">عرض الحسابات وتعديلها وإضافة مستخدمين جدد من مساحة محمية.</p>
+        <h1><strong>لوحة الإدارة</strong></h1>
+        <p class="admin-subtitle">تنقّل بين أقسام الإدارة والأدوات المتاحة لكل قسم.</p>
       </div>
       <div class="admin-header-actions">
         <button class="admin-button" id="refresh-users" type="button">تحديث القائمة</button>
@@ -32,24 +32,27 @@
       </div>
     </header>
 
-    <section id="admin-section-directory" class="admin-card admin-section-directory" aria-labelledby="admin-section-directory-title" hidden>
-      <div class="admin-directory-heading">
-        <div><p class="admin-kicker">ADMIN CONTROL CENTER</p><h2 id="admin-section-directory-title">أقسام لوحة الإدارة</h2><p>اختر المجال للوصول إلى أدواته الحالية. الأقسام التي لا تملك أدوات إدارية بعد موضحة بوضوح؛ لم تُنشأ نسخ بديلة للوظائف الموجودة.</p></div>
-      </div>
-      <div class="admin-directory-grid">
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">01</span><div><h3>المستخدمون وصلاحياتهم</h3><span class="admin-directory-state is-available">أدوات موجودة</span></div></div><p>إدارة الحسابات، وإسناد صلاحيات الأقسام للمشرفين.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="users">إدارة المستخدمين</button><button class="admin-button admin-directory-open" type="button" data-admin-open-view="moderators">الصلاحيات والمشرفون</button></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">02</span><div><h3>الميديا</h3><span class="admin-directory-state is-available">أدوات موجودة</span></div></div><p>مراجعة Reels وVideos والأفلام عبر قسم الوسائط الموجود.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="media">فتح إدارة الميديا</button></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">03</span><div><h3>المتجر والعملات وVIP والتسويق</h3><span class="admin-directory-state is-partial">متاح جزئيًا</span></div></div><p>إدارة عضوية VIP موجودة، كما يوجد استوديو منفصل للإعلانات. لا توجد حاليًا لوحة للمتجر أو لتحويلات العملة.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="vip">إدارة VIP</button><a class="admin-button" href="./orbit-ads-studio-7f3a91c2.html">استوديو الإعلانات</a></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">04</span><div><h3>المواعدة</h3><span class="admin-directory-state is-unavailable">لا توجد أدوات إدارية</span></div></div><p>ميزة Match متاحة للمستخدمين، لكن لا توجد لها لوحة إدارة مستقلة حاليًا.</p></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">05</span><div><h3>محتوى البالغين و3D والبث المدفوع</h3><span class="admin-directory-state is-partial">متاح جزئيًا</span></div></div><p>أداة Reels الحالية عامة وليست مخصصة لمحتوى البالغين. لا توجد أدوات مستقلة لإدارة تصنيف البالغين أو نماذج 3D أو بث Premium أو الصور الخاصة بهذا المجال.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="media" data-admin-open-media-kind="reel">مراجعة Reels العامة</button></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">06</span><div><h3>الشكاوى والبلاغات</h3><span class="admin-directory-state is-unavailable">لا توجد شاشة معالجة</span></div></div><p>توجد مصادر بلاغات للسوق والبث VIP في قاعدة البيانات، لكن لا توجد حاليًا واجهة مركزية لعرضها ومعالجتها.</p></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">07</span><div><h3>الأمن</h3><span class="admin-directory-state is-partial">متاح جزئيًا</span></div></div><p>إيقاف الحسابات وإدارة صلاحيات لوحة الإدارة متاحان عبر الأدوات الحالية؛ لا يوجد مركز أمني مستقل في هذه اللوحة.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="users">الحسابات وإيقافها</button><button class="admin-button admin-directory-open" type="button" data-admin-open-view="moderators">صلاحيات اللوحة</button></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">08</span><div><h3>تصميم الموقع</h3><span class="admin-directory-state is-available">أداة موجودة</span></div></div><p>محرر تصميم الصفحات الحالي مع المعاينة والحفظ والنشر.</p><div class="admin-directory-actions"><button class="admin-button admin-directory-open" type="button" data-admin-open-view="design">فتح محرر التصميم</button></div></article>
-        <article class="admin-directory-card"><div class="admin-directory-title"><span class="admin-directory-number">09</span><div><h3>البث المباشر</h3><span class="admin-directory-state is-partial">المعاينة متاحة</span></div></div><p>صفحتا البث العادي وVIP متاحتان للمعاينة. لا توجد أدوات مركزية لمراقبة وإدارة بث التسويق أو بث البالغين؛ استوديو الإعلانات منفصل عن البث الحي.</p><div class="admin-directory-actions"><a class="admin-button" href="./live.html">معاينة البث العادي</a><a class="admin-button" href="./vip-live.html">معاينة VIP Live</a><a class="admin-button" href="./orbit-ads-studio-7f3a91c2.html">إدارة الإعلانات</a></div></article>
-      </div>
+    <section id="admin-section-directory" class="admin-section-directory" aria-label="تبويبات أقسام لوحة الإدارة" hidden>
+      <nav id="admin-section-tabs" class="admin-section-tabs" aria-label="الأقسام الرئيسية">
+        <button class="admin-section-tab is-active" type="button" data-admin-section-tab="users" aria-current="page"><span class="admin-section-tab-number">01</span><span>المستخدمون والصلاحيات</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="media"><span class="admin-section-tab-number">02</span><span>الميديا</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="store"><span class="admin-section-tab-number">03</span><span>المتجر والعملات وVIP والتسويق</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="dating"><span class="admin-section-tab-number">04</span><span>المواعدة</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="adult"><span class="admin-section-tab-number">05</span><span>البالغون و3D وPremium</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="reports"><span class="admin-section-tab-number">06</span><span>الشكاوى والبلاغات</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="security"><span class="admin-section-tab-number">07</span><span>الأمن</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="design"><span class="admin-section-tab-number">08</span><span>تصميم الموقع</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="live"><span class="admin-section-tab-number">09</span><span>البث المباشر</span></button>
+      </nav>
+      <nav id="admin-section-subtabs" class="admin-section-subtabs" aria-label="أدوات القسم" hidden></nav>
+      <section id="admin-section-notice" class="admin-card admin-section-notice" aria-live="polite" hidden>
+        <h2 id="admin-section-notice-title"></h2>
+        <p id="admin-section-notice-body"></p>
+        <div id="admin-section-notice-actions" class="admin-section-notice-actions"></div>
+      </section>
     </section>
 
-    <nav class="admin-main-tabs" aria-label="أقسام لوحة الإدارة">
+    <nav class="admin-main-tabs admin-legacy-tabs" aria-label="أدوات الإدارة الحالية">
       <button class="admin-main-tab is-active" type="button" data-admin-view="users">المستخدمون</button>
       <button class="admin-main-tab" type="button" data-admin-view="design">تصميم الموقع</button>
       <button class="admin-main-tab" id="media-tab" type="button" data-admin-view="media">Media</button>
@@ -274,12 +277,12 @@
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
-  <script src="./admin-users.js?v=admin-sections-directory-20261211"></script>
+  <script src="./admin-users.js?v=admin-section-tabs-20261211"></script>
   <script src="./site-builder.js?v=site-builder-20261207-gh-pages-preview"></script>
   <script src="./admin-moderators.js?v=admin-moderators-suggestions-20261210"></script>
   <script src="./admin-media.js?v=media-tab-20261211"></script>
   <script src="./admin-movies.js?v=movies-admin-20261211"></script>
   <script src="./admin-vip.js?v=admin-vip-20261210"></script>
-  <script src="./admin-sections.js?v=admin-sections-20261211"></script>
+  <script src="./admin-sections.js?v=admin-section-tabs-20261211"></script>
 </body>
 </html>

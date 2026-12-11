@@ -1,20 +1,20 @@
-/* Admin section directory: shortcuts to existing management tools, with unavailable areas identified honestly. */
-.admin-section-directory{margin:0 0 18px;padding:20px}
-.admin-directory-heading{margin-bottom:14px}
-.admin-directory-heading h2{margin:4px 0;font-size:21px}
-.admin-directory-heading p:not(.admin-kicker){max-width:900px;margin:7px 0 0;color:var(--admin-muted);font-size:11px;line-height:1.75}
-.admin-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.admin-directory-card{min-width:0;padding:15px;border:1px solid var(--admin-line);border-radius:11px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
-.admin-directory-title{display:flex;align-items:flex-start;gap:10px}
-.admin-directory-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid rgba(131,229,232,.28);border-radius:9px;background:rgba(131,229,232,.08);color:var(--admin-cyan);font:11px "DM Mono",monospace}
-.admin-directory-title h3{margin:0 0 6px;font-size:14px;line-height:1.5}
-.admin-directory-state{display:inline-flex;align-items:center;padding:3px 7px;border:1px solid transparent;border-radius:99px;font-size:9px;line-height:1.4}
-.admin-directory-state.is-available{border-color:rgba(74,222,128,.28);background:rgba(74,222,128,.08);color:#86efac}
-.admin-directory-state.is-partial{border-color:rgba(251,191,36,.27);background:rgba(251,191,36,.07);color:#fcd34d}
-.admin-directory-state.is-unavailable{border-color:rgba(148,163,184,.25);background:rgba(148,163,184,.06);color:#cbd5e1}
-.admin-directory-card>p{min-height:50px;margin:12px 0;color:var(--admin-muted);font-size:10px;line-height:1.75}
-.admin-directory-actions{display:flex;flex-wrap:wrap;gap:7px}
-.admin-directory-actions .admin-button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 10px;font-size:10px;text-align:center;text-decoration:none}
-.admin-directory-open{font-family:"Noto Sans Arabic",sans-serif}
-@media(max-width:1000px){.admin-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.admin-section-directory{padding:14px}.admin-directory-grid{grid-template-columns:1fr}.admin-directory-card>p{min-height:0}.admin-directory-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-directory-actions .admin-button{width:100%;box-sizing:border-box}.admin-directory-heading h2{font-size:18px}}
+/* Nine-section owner navigation, reusing the existing admin panels beneath it. */
+.admin-section-directory{margin:0 0 16px}
+.admin-section-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.admin-section-tab{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:9px 11px;border:1px solid var(--admin-line);border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));color:var(--admin-text);cursor:pointer;text-align:right;font:11px/1.55 "Noto Sans Arabic",sans-serif;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.admin-section-tab:hover,.admin-section-tab:focus-visible{border-color:rgba(131,229,232,.55);background:rgba(131,229,232,.08);outline:none}
+.admin-section-tab[aria-current="page"]{border-color:rgba(131,229,232,.68);background:rgba(131,229,232,.13);color:var(--admin-cyan);box-shadow:0 0 0 1px rgba(131,229,232,.08) inset}
+.admin-section-tab-number{display:grid;place-items:center;flex:0 0 29px;height:29px;border:1px solid rgba(131,229,232,.25);border-radius:7px;background:rgba(131,229,232,.07);color:var(--admin-cyan);font:10px "DM Mono",monospace}
+.admin-section-subtabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;padding:8px;border:1px solid var(--admin-line);border-radius:9px;background:rgba(255,255,255,.025)}
+.admin-section-subtab{min-height:34px;padding:7px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--admin-muted);cursor:pointer;font:10px "Noto Sans Arabic",sans-serif}
+.admin-section-subtab:hover,.admin-section-subtab:focus-visible{border-color:rgba(131,229,232,.35);color:var(--admin-cyan);outline:none}
+.admin-section-subtab.is-active{border-color:rgba(131,229,232,.48);background:rgba(131,229,232,.11);color:var(--admin-cyan)}
+.admin-section-notice{margin:10px 0 12px;padding:16px 18px}
+.admin-section-notice h2{margin:0 0 7px;font-size:16px;line-height:1.5}
+.admin-section-notice p{margin:0;color:var(--admin-muted);font-size:11px;line-height:1.8}
+.admin-section-notice-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.admin-section-notice-actions:empty{display:none}
+.admin-main-tabs.is-replaced-by-sections{display:none!important}
+@media(max-width:1050px){.admin-section-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.admin-section-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.admin-section-tab{align-items:flex-start;min-height:54px;padding:8px;font-size:10px}.admin-section-tab-number{flex-basis:26px;height:26px}.admin-section-notice{padding:13px}.admin-section-notice-actions{display:grid;grid-template-columns:1fr}.admin-section-notice-actions .admin-button{width:100%;text-align:center}}
+@media(max-width:360px){.admin-section-tab{gap:6px;padding:7px;font-size:9px}}

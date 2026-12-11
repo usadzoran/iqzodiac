@@ -278,6 +278,7 @@
         return;
       }
       $('#admin-section-directory').hidden = false;
+      document.dispatchEvent(new Event('iqz:admin-owner-ready'));
       await loadUsers(1);
     } catch (error) { showError(explainError(error)); }
   };
