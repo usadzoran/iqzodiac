@@ -66,6 +66,14 @@
   <link rel="stylesheet" href="./ad-runtime.css?v=ads-all-pages-20261122" />
 </head>
 <body class="has-site-nav" data-rooms-kind="live" data-ad-section="live">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./home.html"><span class="nav-glyph" aria-hidden="true">⌂</span><span data-menu-key="home">الرئيسية</span></a>
+    <a href="./match.html"><span class="nav-glyph" aria-hidden="true">♡</span><span data-menu-key="match">Match</span></a>
+    <a href="./daily.html"><span class="nav-glyph" aria-hidden="true">◌</span><span data-menu-key="daily">اليومي</span></a>
+    <a href="./discover.html"><span class="nav-glyph" aria-hidden="true">✦</span><span data-menu-key="discover">اكتشاف</span></a><a href="./marketplace.html"><span class="nav-glyph" aria-hidden="true">◇</span><span>Market</span></a><a href="./reel.html"><span class="nav-glyph" aria-hidden="true">◉</span><span data-menu-key="reel">Reels</span></a>
+    <a href="./videos.html"><span class="nav-glyph" aria-hidden="true">▶</span><span data-menu-key="videos">Videos</span></a>
+    <a href="./profile.html"><span class="nav-glyph" aria-hidden="true">◍</span><span data-menu-key="profile">الملف</span></a>
+  </nav>
   <div class="aurora aurora-one" aria-hidden="true"></div><div class="aurora aurora-two" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
   <main class="rooms-shell">
     <header class="rooms-header">
@@ -76,16 +84,8 @@
     <section class="audio-create-card live-create-card"><div><div class="rooms-kicker">LIVE BROADCAST</div><h2>أنشئ بثًا مباشرًا</h2><p>يمكن لكل مستخدم مسجّل إنشاء بث مباشر مجانًا. سيظهر البث العام للمستخدمين المسجّلين.</p></div><form id="live-room-form"><input id="live-room-title" maxlength="120" required placeholder="عنوان البث" aria-label="عنوان البث" /><textarea id="live-room-description" maxlength="2000" rows="2" placeholder="وصف البث (اختياري)" aria-label="وصف البث"></textarea><select id="live-room-category" aria-label="فئة البث"><option>حرية الرأي</option><option>تكنولوجيا</option><option>ترفيه</option><option>+18</option></select><select id="live-room-visibility" aria-label="خصوصية البث"><option value="public">عام — يظهر للمشاهدين</option><option value="private">خاص — دعوات فقط</option></select><input id="live-room-max-viewers" type="number" min="2" max="10000" value="100" placeholder="الحد الأقصى للمشاهدين" aria-label="الحد الأقصى للمشاهدين" /><input id="live-room-welcome" maxlength="180" placeholder="رسالة ترحيب (اختياري)" aria-label="رسالة ترحيب للبث" /><label class="room-check"><input id="live-room-chat" type="checkbox" checked /> السماح بالدردشة</label><button class="button button-primary" type="submit">إنشاء البث</button><p id="live-room-form-status" class="rooms-form-status" role="status"></p></form></section>
     <section id="live-broadcasts"><div class="rooms-section-heading"><h2>البث المباشر</h2><span>LIVE</span></div><div id="rooms-list" class="rooms-grid" aria-live="polite"><p class="rooms-empty">جاري تحميل الجلسات المنشورة...</p></div></section>
   </main>
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="./home.html"><span class="nav-glyph" aria-hidden="true">⌂</span><span data-menu-key="home">الرئيسية</span></a>
-    <a href="./match.html"><span class="nav-glyph" aria-hidden="true">♡</span><span data-menu-key="match">Match</span></a>
-    <a href="./daily.html"><span class="nav-glyph" aria-hidden="true">◌</span><span data-menu-key="daily">اليومي</span></a>
-    <a href="./discover.html"><span class="nav-glyph" aria-hidden="true">✦</span><span data-menu-key="discover">اكتشاف</span></a><a href="./marketplace.html"><span class="nav-glyph" aria-hidden="true">◇</span><span>Market</span></a><a href="./reel.html"><span class="nav-glyph" aria-hidden="true">◉</span><span data-menu-key="reel">Reels</span></a>
-    <a href="./videos.html"><span class="nav-glyph" aria-hidden="true">▶</span><span data-menu-key="videos">Videos</span></a>
-    <a href="./profile.html"><span class="nav-glyph" aria-hidden="true">◍</span><span data-menu-key="profile">الملف</span></a>
-  </nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.4/dist/livekit-client.umd.min.js" defer></script><script src="./supabase-client.js" defer></script><script src="./auth-guard.js" defer></script><script src="./auth-ui.js?v=profile-logout-20261117" defer></script>
-  <script src="./i18n-data.js?v=20261107-menu-fix" defer></script><script src="./language.js?v=menu-videos-20261124" defer></script>
+  <script src="./i18n-data.js?v=20261107-menu-fix" defer></script><script src="./language.js?v=top-site-nav-20261211" defer></script>
   <script src="./livekit-config.js?v=20261116-2" defer></script><script src="./livekit-rooms.js?v=live-interactions-20261119" defer></script><script src="./rooms.js?v=live-broadcast-enabled-20261118" defer></script><script src="./nav-performance.js" defer></script>
     <script src="./ad-runtime.js?v=ads-click-redirect-20261122" defer></script>
 

@@ -132,12 +132,13 @@
   const style = document.createElement('style');
   style.id = 'iqzodiac-menu-stability';
   style.textContent = `
-    .site-nav { position: fixed; z-index: 9999; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(calc(100% - 32px), 760px); display: flex; align-items: stretch; gap: 4px; padding: 7px; border: 1px solid rgba(131,229,232,.2); border-radius: 22px; background: rgba(7,12,26,.9); box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 35px rgba(131,229,232,.05); backdrop-filter: blur(20px); }
+    body.has-site-nav { padding-top: 86px; }
+    .site-nav { position: fixed; z-index: 9999; top: 12px; left: 50%; transform: translateX(-50%); width: min(calc(100% - 32px), 760px); display: flex; align-items: stretch; gap: 4px; padding: 7px; border: 1px solid rgba(131,229,232,.2); border-radius: 22px; background: rgba(7,12,26,.9); box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 35px rgba(131,229,232,.05); backdrop-filter: blur(20px); }
     .site-nav a { position: relative; flex: 1 1 0; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; border: 1px solid transparent; border-radius: 15px; color: var(--dim, #9aacc3); font: 9px "DM Mono", monospace; letter-spacing: .04em; text-decoration: none; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
     .site-nav a:hover, .site-nav a:focus-visible { color: var(--ink, #f6f6f0); background: rgba(131,229,232,.07); border-color: rgba(131,229,232,.2); transform: translateY(-2px); outline: none; }
     .site-nav a[aria-current="page"] { color: var(--cyan, #83e5e8); background: linear-gradient(145deg, rgba(131,229,232,.14), rgba(185,166,255,.1)); border-color: rgba(131,229,232,.28); }
     .nav-glyph { font: 18px/1 Manrope, sans-serif; }
-    @media (max-width: 600px) { .site-nav { bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: calc(100% - 14px); padding: 5px; gap: 2px; } .site-nav a { min-height: 45px; font-size: 7px; letter-spacing: 0; } .nav-glyph { font-size: 16px; } }
+    @media (max-width: 600px) { body.has-site-nav { padding-top: 72px; } .site-nav { top: max(8px, env(safe-area-inset-top, 0px)); width: calc(100% - 14px); padding: 5px; gap: 2px; } .site-nav a { min-height: 45px; font-size: 7px; letter-spacing: 0; } .nav-glyph { font-size: 16px; } }
   `;
   document.head.append(style);
   applyLanguage();
