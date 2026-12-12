@@ -27,9 +27,19 @@ const referralToken = () => {
   try { return sessionStorage.getItem('iqzodiac-referral-token') || ''; } catch { return ''; }
 };
 
+const clearReferralToken = () => { try { sessionStorage.removeItem('iqzodiac-referral-token'); } catch { /* No session storage is available. */ } };
+
 const finalizeReferral = async (client, token) => {
-  if (!client || !token) return;
-  try { await client.rpc('iqzodiac_finalize_referral', { p_token: token }); sessionStorage.removeItem('iqzodiac-referral-token'); } catch (error) { console.warn('Referral attribution deferred.', error); }
+  if (!client || !token) return null;
+  try {
+    const { data, error } = await client.rpc('iqzodiac_finalize_referral', { p_token: token });
+    if (error) throw error;
+    if (['confirmed', 'already_linked', 'invalid', 'unavailable', 'full'].includes(data?.status)) clearReferralToken();
+    return data || { status: 'unknown' };
+  } catch (error) {
+    console.warn('Referral attribution deferred.', error);
+    return { status: 'deferred' };
+  }
 };
 
 const createPseudonym = () => {
@@ -159,19 +169,20 @@ form.addEventListener('submit', async (event) => {
       password,
       options: {
         emailRedirectTo: new URL('./login.html?confirmed=1', window.location.href).href,
-        data: { first_name: firstName, last_name: lastName, age, birth_date: birthDate, phone: document.querySelector('#phone-number').value.trim(), country, city, preferred_language: preferredLanguage },
+        data: { first_name: firstName, last_name: lastName, age, birth_date: birthDate, phone: document.querySelector('#phone-number').value.trim(), country, city, preferred_language: preferredLanguage, ...(token ? { iqzodiac_referral_token: token } : {}) },
       },
     });
     if (error) throw error;
     try { window.localStorage.setItem('iqzodiac-language', preferredLanguage); } catch { /* Keep account creation working if storage is unavailable. */ }
     const profilePhoto = document.querySelector('#profile-photo').files?.[0];
     if (data.session && data.user && profilePhoto) { try { await saveProfilePhoto(client, data.user, profilePhoto); } catch (photoError) { console.warn('Profile photo upload deferred.', photoError); } }
-    if (data.session) await finalizeReferral(client, token);
+    const referralResult = data.session ? await finalizeReferral(client, token) : null;
     if (!data.session) {
-      showToast('Account created. Check your email and click the confirmation link before logging in.');
+      showToast(token ? 'Account created. Confirm your email, then log in to activate the invited sections.' : 'Account created. Check your email and click the confirmation link before logging in.');
       window.setTimeout(() => window.location.assign('./login.html?confirmed=1'), 1800);
       return;
     }
+    if (token && referralResult?.status && !['confirmed', 'already_linked'].includes(referralResult.status)) showToast('Account created, but the referral could not be applied yet. It will be retried after you log in.');
     window.location.assign('./discovery-profile.html?welcome=1');
   } catch (error) {
     showToast(authMessage(error));
