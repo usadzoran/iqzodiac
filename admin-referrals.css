@@ -1,0 +1,36 @@
+.referral-admin-grid { display:grid; gap:16px; grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr); align-items:start; }
+.referral-admin-card { padding:clamp(16px,2.4vw,24px); }
+.referral-admin-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:16px; }
+.referral-admin-heading h2,.referral-admin-heading h3 { margin:0; }
+.referral-admin-heading p { margin:6px 0 0; }
+.referral-create-form { display:grid; gap:16px; }
+.referral-label-input { display:grid; gap:8px; font-weight:700; }
+.referral-label-input input { width:100%; min-height:44px; border:1px solid rgba(122,151,189,.28); border-radius:12px; background:rgba(6,17,32,.55); color:inherit; padding:10px 12px; font:inherit; }
+.referral-sections-fieldset { min-width:0; margin:0; border:1px solid rgba(122,151,189,.22); border-radius:14px; padding:14px; }
+.referral-sections-fieldset legend { padding:0 8px; font-weight:800; }
+.referral-sections-help,.referral-note { color:var(--muted,#8a9ab0); font-size:13px; line-height:1.7; margin:6px 0 12px; }
+.referral-section-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.referral-section-option { display:flex; align-items:center; gap:10px; min-height:52px; padding:10px 12px; border:1px solid rgba(122,151,189,.18); border-radius:12px; background:rgba(255,255,255,.025); cursor:pointer; }
+.referral-section-option:has(input:checked) { border-color:rgba(104,210,193,.62); background:rgba(49,171,157,.09); }
+.referral-section-option input { width:18px; height:18px; accent-color:#51c9b3; flex:0 0 auto; }
+.referral-section-copy { display:grid; gap:2px; }
+.referral-section-copy strong { font-size:13px; }
+.referral-section-copy small,.referral-table-muted { color:var(--muted,#8a9ab0); font-size:11px; }
+.referral-form-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.referral-status-text { min-height:22px; margin:6px 0 0; color:var(--muted,#8a9ab0); font-size:13px; }
+.referral-status-text[data-error="true"] { color:#ff9494; }
+.referral-generated-panel { display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:18px; align-items:center; }
+.referral-generated-info { min-width:0; }
+.referral-generated-info label { display:grid; gap:7px; font-weight:700; }
+.referral-generated-info input { width:100%; min-width:0; min-height:42px; border:1px solid rgba(122,151,189,.28); border-radius:10px; background:rgba(6,17,32,.55); color:inherit; padding:9px 10px; direction:ltr; text-align:left; }
+.referral-qr-frame { display:grid; place-items:center; padding:10px; background:#fff; border-radius:14px; width:max-content; justify-self:center; }
+.referral-qr-frame canvas { display:block; max-width:100%; height:auto; }
+.referral-token-code { display:block; direction:ltr; overflow-wrap:anywhere; margin-top:10px; color:var(--muted,#8a9ab0); font:12px/1.7 monospace; }
+.referral-generated-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.referral-links-card { margin-top:16px; }
+.referral-status-badge { display:inline-flex; padding:4px 9px; border-radius:99px; background:rgba(49,171,157,.12); color:#7be0c8; font-size:12px; font-weight:800; }
+.referral-status-badge[data-state="استُخدم"],.referral-status-badge[data-state="منتهي"],.referral-status-badge[data-state="متوقف"] { background:rgba(214,119,119,.13); color:#ffaaaa; }
+.referral-access-denied { min-height:100vh; display:grid; align-content:center; justify-items:center; text-align:center; padding:24px; background:#07111f; color:#f5f7fb; font-family:inherit; }
+.referral-access-denied p { color:#aab6c7; }
+@media (max-width:900px) { .referral-admin-grid { grid-template-columns:1fr; } }
+@media (max-width:600px) { .referral-section-options { grid-template-columns:1fr; } .referral-generated-panel { grid-template-columns:1fr; } .referral-qr-frame { order:-1; } .referral-admin-heading { display:grid; } }
