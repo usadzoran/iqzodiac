@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./admin-users.css?v=media-category-manage-20261211" />
   <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
   <link rel="stylesheet" href="./admin-sections.css?v=admin-section-tabs-20261211" />
+  <link rel="stylesheet" href="./admin-referrals.css?v=admin-referrals-20261212" />
 </head>
 <body class="admin-users-page">
   <div class="aurora aurora-one" aria-hidden="true"></div>
@@ -44,6 +45,7 @@
         <button class="admin-section-tab" type="button" data-admin-section-tab="security"><span class="admin-section-tab-number">07</span><span>الأمن</span></button>
         <button class="admin-section-tab" type="button" data-admin-section-tab="design"><span class="admin-section-tab-number">08</span><span>تصميم الموقع</span></button>
         <button class="admin-section-tab" type="button" data-admin-section-tab="live"><span class="admin-section-tab-number">09</span><span>البث المباشر</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="referrals"><span class="admin-section-tab-number">10</span><span>الإحالات</span></button>
       </nav>
       <nav id="admin-section-subtabs" class="admin-section-subtabs" aria-label="أدوات القسم" hidden></nav>
       <section id="admin-section-notice" class="admin-card admin-section-notice" aria-live="polite" hidden>
@@ -59,6 +61,7 @@
       <button class="admin-main-tab" id="media-tab" type="button" data-admin-view="media">Media</button>
       <button class="admin-main-tab" id="moderators-tab" type="button" data-admin-view="moderators">المشرفون والصلاحيات</button>
       <button class="admin-main-tab" id="vip-tab" type="button" data-admin-view="vip">VIP</button>
+      <button class="admin-main-tab" type="button" data-admin-view="referrals">الإحالات</button>
     </nav>
 
     <section id="admin-error" class="admin-alert admin-alert-error" role="alert" hidden></section>
@@ -221,6 +224,29 @@
       <section class="admin-card admin-toolbar-card vip-toolbar"><div class="admin-search-wrap vip-search-wrap"><label for="vip-search">ابحث عن مستخدم بالاسم أو البريد الإلكتروني</label><div class="admin-search-line"><input id="vip-search" type="search" autocomplete="off" placeholder="اكتب الحرف الأول لإظهار اقتراحات الاسم أو البريد…" aria-controls="vip-suggestions" aria-autocomplete="list"><button class="admin-button" id="vip-search-clear" type="button">مسح</button></div><div id="vip-suggestions" class="user-suggestions vip-suggestions" role="listbox" hidden></div></div><div class="admin-list-meta"><span id="vip-search-status" role="status" aria-live="polite">تظهر الاقتراحات عند بدء الكتابة.</span><span>اختر مستخدمًا من الاقتراحات لتعديل VIP أو إضافته.</span></div></section>
       <section class="admin-card admin-table-card vip-table-card"><div class="admin-table-scroll"><table class="admin-users-table vip-table"><thead><tr><th>المستخدم</th><th>الحالة وتاريخ المنح</th><th>الأقسام المسموحة</th><th>الإجراءات</th></tr></thead><tbody id="vip-table-body"></tbody></table></div><div id="vip-empty" class="admin-empty" hidden>لا يوجد مستخدمو VIP حتى الآن.</div></section>
     </section>
+
+    <section id="referrals-content" data-admin-view-panel="referrals" hidden>
+      <section class="admin-card builder-intro">
+        <div><p class="admin-kicker">PRIVATE SECTION INVITES</p><h2>إدارة الإحالات</h2><p>أنشئ رابطًا ورمز QR لمستخدم واحد، وحدد الأقسام التي ستظهر له بعد التسجيل. الأقسام غير المحددة تُحجب من القوائم وتُرفض عند فتح رابطها مباشرة.</p></div>
+      </section>
+      <div class="referral-admin-grid">
+        <section class="admin-card referral-admin-card">
+          <div class="referral-admin-heading"><div><p class="admin-kicker">CREATE INVITE</p><h3>إنشاء رابط إحالة</h3><p class="referral-note">كل رابط يُستخدم مرة واحدة فقط؛ أول حساب يكمل التسجيل به يحصل على الصلاحيات المختارة.</p></div></div>
+          <form id="referral-create-form" class="referral-create-form">
+            <label class="referral-label-input" for="referral-label">اسم الشخص أو ملاحظة للدعوة<input id="referral-label" name="label" maxlength="120" required placeholder="مثال: دعوة أحمد" autocomplete="off" /></label>
+            <fieldset class="referral-sections-fieldset"><legend>الأقسام المسموحة لهذا الشخص</legend><p class="referral-sections-help">اختر قسمًا واحدًا على الأقل. لا تُمنح صلاحيات تحرير أو إدارة.</p><div id="referral-section-options" class="referral-section-options" role="group" aria-label="اختيار أقسام الإحالة"><span>جارٍ تحميل الأقسام…</span></div></fieldset>
+            <div class="referral-form-actions"><p id="referral-create-status" class="referral-status-text" role="status" aria-live="polite"></p><button class="admin-button admin-button-primary" id="referral-generate" type="submit">Generate — إنشاء الرابط</button></div>
+          </form>
+        </section>
+        <section id="referral-generated-panel" class="admin-card referral-admin-card" hidden>
+          <div class="referral-generated-panel">
+            <div class="referral-generated-info"><div class="referral-admin-heading"><div><p class="admin-kicker">PRIVATE INVITE LINK</p><h3 id="referral-result-label">رابط الإحالة</h3></div></div><label for="referral-result-link">الرابط الخاص<input id="referral-result-link" type="text" readonly /></label><code id="referral-result-token" class="referral-token-code"></code><p id="referral-result-status" class="referral-status-text" role="status" aria-live="polite"></p><div class="referral-generated-actions"><button class="admin-button" id="referral-result-copy" type="button">نسخ الرابط</button><button class="admin-button" id="referral-result-download" type="button">تنزيل QR</button></div></div>
+            <div class="referral-qr-frame"><canvas id="referral-result-qr" width="220" height="220" aria-label="رمز QR لرابط الإحالة"></canvas></div>
+          </div>
+        </section>
+      </div>
+      <section class="admin-card admin-table-card referral-links-card"><div class="admin-toolbar-heading"><div><p class="admin-kicker">INVITE HISTORY</p><h3>روابط الإحالة المنشأة</h3></div><button class="admin-button" id="referral-links-refresh" type="button">تحديث</button></div><div id="referral-links-status" class="referral-status-text" role="status" aria-live="polite">جارٍ تحميل الدعوات…</div><div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>الدعوة</th><th>الأقسام المسموحة</th><th>المستفيد</th><th>الحالة</th><th>الرابط</th></tr></thead><tbody id="referral-links-body"></tbody></table></div><div id="referral-links-empty" class="admin-empty" hidden>لم تُنشأ روابط إحالة بعد.</div></section>
+    </section>
   </main>
 
   <dialog id="user-edit-dialog" class="admin-dialog">
@@ -289,6 +315,7 @@
 
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="./supabase-client.js?v=admin-rebuild-20261207"></script>
   <script src="./admin-login.js?v=admin-login-form-20261211"></script>
   <script src="./admin-users.js?v=admin-logout-20261211"></script>
@@ -298,5 +325,6 @@
   <script src="./admin-movies.js?v=movies-admin-20261211"></script>
   <script src="./admin-vip.js?v=admin-vip-20261210"></script>
   <script src="./admin-sections.js?v=admin-section-tabs-20261211"></script>
+  <script src="./admin-referrals.js?v=admin-referrals-20261212"></script>
 </body>
 </html>
