@@ -311,6 +311,14 @@
       $('#admin-loading').hidden = true; $('#admin-content').hidden = false; bind();
       if (state.access.role !== 'owner') {
         document.querySelector('[data-admin-view="users"]')?.remove();
+        const requestedMedia = new URLSearchParams(window.location.search).get('moderatorSection');
+        const requestedScope = requestedMedia === 'reels' ? 'reels' : requestedMedia === 'videos' ? 'videos' : '';
+        const mediaPermission = requestedScope && ['view', 'edit', 'create', 'moderate', 'reports'].some((permission) => state.access.sections?.[requestedScope]?.[permission]);
+        if (mediaPermission) {
+          document.querySelector('[data-admin-view="media"]')?.click();
+          window.setTimeout(() => document.querySelector(`[data-media-kind="${requestedScope === 'reels' ? 'reel' : 'video'}"]`)?.click(), 0);
+          return;
+        }
         const design = document.querySelector('[data-admin-view="design"]');
         const canDesign = Boolean(state.access.sections?.['visual-builder']?.view || state.access.sections?.['visual-builder']?.edit || state.access.sections?.['visual-builder']?.create);
         if (canDesign && design) { design.click(); }

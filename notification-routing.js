@@ -4,6 +4,10 @@
   const urlFor = (row = {}) => {
     const type = String(row.notification_type || '');
     const url = new URL('./home.html', document.baseURI);
+    if (type === 'admin_moderator_assigned') {
+      url.pathname = new URL('./moderator-panel.html', document.baseURI).pathname;
+      return url;
+    }
     if (type === 'reel_comment' || type === 'reel_like') {
       if (!uuid(row.reel_id)) return url;
       url.pathname = new URL('./reel.html', document.baseURI).pathname;
