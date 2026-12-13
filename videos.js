@@ -104,7 +104,7 @@
     const date = t('date', row.created_at);
     const size = t('size', safeFileSize(row.media_size_bytes));
     const description = row.description ? `<p class="video-card-description">${escapeHTML(row.description)}</p>` : '';
-    return `<article class="video-card" data-video-card="${escapeHTML(row.id)}"><div class="video-player-wrap"><video controls playsinline preload="none" src="${escapeHTML(row.signed_url)}" aria-label="${escapeHTML(row.title)}"></video></div><div class="video-card-copy"><div class="video-card-topline"><span class="video-category-pill">${escapeHTML(category ? categoryName(category) : t('uncategorized'))}</span><span class="video-meta">${escapeHTML(size)}</span></div><h3 class="video-card-title">${escapeHTML(row.title)}</h3>${description}<div class="video-card-footer"><span>${escapeHTML(author)}</span><span>${escapeHTML(date)}</span></div></div></article>`;
+    return `<article class="video-card" data-video-card="${escapeHTML(row.id)}"><div class="video-player-wrap"><video controls playsinline preload="none" src="${escapeHTML(row.signed_url)}" aria-label="${escapeHTML(row.title)}"></video></div><div class="video-card-copy"><div class="video-card-topline"><span class="video-category-pill">${escapeHTML(category ? categoryName(category) : t('uncategorized'))}</span><span class="video-meta">${escapeHTML(size)}</span></div><h3 class="video-card-title">${escapeHTML(row.title)}</h3>${description}<div class="video-card-footer"><span>${escapeHTML(author)}</span><span>${escapeHTML(date)}</span></div><button type="button" class="moderator-content-report" data-report-section="videos" data-report-id="${escapeHTML(row.id)}">الإبلاغ عن الفيديو</button></div></article>`;
   };
 
   const renderFeed = () => {

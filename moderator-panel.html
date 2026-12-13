@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="لوحة مشرفي أقسام IQZodiac" />
+  <title>لوحة المشرف — IQZodiac</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=feed-friends-20261126" />
+  <link rel="stylesheet" href="./moderator-panel.css?v=moderator-panel-20261212" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./supabase-client.js" defer></script>
+  <script src="./moderator-panel.js?v=moderator-panel-20261212" defer></script>
+</head>
+<body class="moderator-page">
+  <main class="moderator-shell">
+    <header class="moderator-topbar">
+      <a class="moderator-brand" href="./profile.html" aria-label="العودة إلى الملف الشخصي"><span aria-hidden="true">◈</span> IQZodiac</a>
+      <div class="moderator-topbar-actions"><span id="moderator-identity" class="moderator-identity">مساحة المشرف</span><button id="moderator-logout" class="moderator-quiet-button" type="button" hidden>تسجيل الخروج</button><a class="moderator-quiet-button" href="./profile.html">الملف الشخصي</a></div>
+    </header>
+
+    <section class="moderator-intro" aria-labelledby="moderator-title">
+      <p class="moderator-eyebrow">IQZODIAC · إدارة الأقسام المصرح بها</p>
+      <h1 id="moderator-title">لوحة <span>المشرف</span></h1>
+      <p>تظهر هنا الأقسام والصلاحيات التي منحك إياها صاحب الموقع فقط. تُراجع الصلاحيات من الخادم عند كل إجراء.</p>
+    </section>
+
+    <p id="moderator-status" class="moderator-status" role="status" aria-live="polite">جارٍ التحقق من صلاحيات الحساب…</p>
+    <section id="moderator-scope-grid" class="moderator-scope-grid" aria-label="الأقسام المصرح بها" hidden></section>
+
+    <section id="moderator-reports" class="moderator-panel-card" aria-labelledby="moderator-reports-title" hidden>
+      <div class="moderator-panel-heading"><div><p class="moderator-kicker">صندوق الشكاوى</p><h2 id="moderator-reports-title">بلاغات الأقسام المصرح بها</h2></div><button id="moderator-reports-refresh" class="moderator-action-button" type="button">تحديث</button></div>
+      <div class="moderator-filter-row"><label for="moderator-report-section">القسم</label><select id="moderator-report-section"></select></div>
+      <div id="moderator-reports-list" class="moderator-record-list"><p class="moderator-empty">اختر قسماً لعرض البلاغات.</p></div>
+    </section>
+
+    <section id="moderator-news" class="moderator-panel-card" aria-labelledby="moderator-news-title" hidden>
+      <div class="moderator-panel-heading"><div><p class="moderator-kicker">إدارة الأخبار</p><h2 id="moderator-news-title">الأخبار</h2></div><div class="moderator-panel-heading-actions"><button id="moderator-news-refresh" class="moderator-action-button" type="button">تحديث</button><button id="moderator-news-create" class="moderator-action-button moderator-action-primary" type="button" hidden>＋ خبر جديد</button></div></div>
+      <div id="moderator-news-list" class="moderator-record-list"><p class="moderator-empty">جارٍ تحميل الأخبار…</p></div>
+      <details id="moderator-category-manager" class="moderator-category-manager" hidden><summary>إدارة تصنيفات الأخبار</summary><div id="moderator-category-list" class="moderator-record-list"></div><form id="moderator-category-form" class="moderator-category-form"><input id="moderator-category-id" type="hidden" /><label>الاسم بالعربية<input id="moderator-category-ar" type="text" maxlength="80" required /></label><label>الاسم بالإنجليزية<input id="moderator-category-en" type="text" maxlength="80" required /></label><label>الترتيب<input id="moderator-category-order" type="number" min="0" max="10000" value="100" /></label><label class="moderator-checkbox"><input id="moderator-category-active" type="checkbox" checked /> التصنيف نشط</label><div class="moderator-dialog-actions"><button id="moderator-category-reset" class="moderator-action-button" type="button">جديد / إلغاء التعديل</button><button id="moderator-category-save" class="moderator-action-button moderator-action-primary" type="submit">حفظ التصنيف</button></div><p id="moderator-category-status" class="moderator-status" role="status"></p></form></details>
+    </section>
+
+    <dialog id="moderator-news-dialog" class="moderator-dialog" aria-labelledby="moderator-news-dialog-title">
+      <form id="moderator-news-form" method="dialog">
+        <div class="moderator-panel-heading"><div><p class="moderator-kicker">محرر الخبر</p><h2 id="moderator-news-dialog-title">خبر جديد</h2></div><button id="moderator-news-cancel-x" class="moderator-close-button" type="button" aria-label="إغلاق">×</button></div>
+        <input id="moderator-news-id" type="hidden" />
+        <label>العنوان<input id="moderator-news-title-input" type="text" maxlength="240" required /></label>
+        <label>التصنيف<select id="moderator-news-category"></select></label>
+        <label>الملخص<textarea id="moderator-news-summary" maxlength="1200" rows="3"></textarea></label>
+        <label>المحتوى<textarea id="moderator-news-body" maxlength="30000" rows="9" required></textarea></label>
+        <label class="moderator-checkbox"><input id="moderator-news-published" type="checkbox" /> نشر الخبر</label>
+        <p id="moderator-news-form-status" class="moderator-status" role="status"></p>
+        <div class="moderator-dialog-actions"><button id="moderator-news-cancel" class="moderator-action-button" type="button">إلغاء</button><button id="moderator-news-save" class="moderator-action-button moderator-action-primary" type="submit">حفظ</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

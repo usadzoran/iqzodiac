@@ -273,7 +273,9 @@
         return;
       }
       bind();
-      selectKind(availableKinds.includes('reel') ? 'reel' : availableKinds[0]);
+      const requested = new URLSearchParams(window.location.search).get('moderatorSection');
+      const preferredKind = requested === 'reels' ? 'reel' : requested === 'videos' ? 'video' : '';
+      selectKind(availableKinds.includes(preferredKind) ? preferredKind : availableKinds.includes('reel') ? 'reel' : availableKinds[0]);
     } catch (error) { toast(explain(error), true); }
   };
   window.addEventListener('load', () => { if (window.IQZodiacSupabase?.ready) void start(); }, { once: true });
