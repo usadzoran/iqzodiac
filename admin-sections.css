@@ -14,7 +14,18 @@
 .admin-section-notice p{margin:0;color:var(--admin-muted);font-size:11px;line-height:1.8}
 .admin-section-notice-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .admin-section-notice-actions:empty{display:none}
+.store-market-panel,.store-cash-panel{margin-top:10px;padding:16px}
+.store-market-panel .admin-toolbar-heading{align-items:center}
+.store-market-panel .admin-toolbar-heading h2,.store-cash-panel h2{margin:0 0 6px;font-size:18px}
+.store-market-panel .admin-subtitle{margin:0;font-size:11px}
+.store-market-panel .admin-users-table{min-width:820px}
+.store-market-panel .admin-users-table td strong,.store-market-panel .admin-users-table td small{display:block}
+.store-market-panel .admin-users-table td small{margin-top:4px;color:var(--admin-muted);font-size:10px;line-height:1.6}
+.store-market-panel .admin-users-table td .store-market-description{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.store-cash-panel p:not(.admin-kicker){max-width:760px;color:var(--admin-muted);font-size:12px;line-height:1.9}
+.admin-cash-status{display:inline-flex;margin-top:8px;padding:6px 10px;border:1px solid rgba(131,229,232,.28);border-radius:7px;background:rgba(131,229,232,.07);color:var(--admin-cyan);font-size:11px}
+.store-market-panel .referral-status-text[data-error="true"]{color:#ff9494}
 .admin-main-tabs.is-replaced-by-sections{display:none!important}
 @media(max-width:1050px){.admin-section-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.admin-section-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.admin-section-tab{align-items:flex-start;min-height:54px;padding:8px;font-size:10px}.admin-section-tab-number{flex-basis:26px;height:26px}.admin-section-notice{padding:13px}.admin-section-notice-actions{display:grid;grid-template-columns:1fr}.admin-section-notice-actions .admin-button{width:100%;text-align:center}}
+@media(max-width:620px){.admin-section-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.admin-section-tab{align-items:flex-start;min-height:54px;padding:8px;font-size:10px}.admin-section-tab-number{flex-basis:26px;height:26px}.admin-section-notice{padding:13px}.admin-section-notice-actions{display:grid;grid-template-columns:1fr}.admin-section-notice-actions .admin-button{width:100%;text-align:center}.store-market-panel,.store-cash-panel{padding:12px}.store-market-panel .admin-toolbar-heading{align-items:stretch;flex-direction:column}}
 @media(max-width:360px){.admin-section-tab{gap:6px;padding:7px;font-size:9px}}

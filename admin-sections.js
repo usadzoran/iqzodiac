@@ -10,11 +10,11 @@
     users: { view: 'users', subtabs: [{ key: 'users', label: 'إدارة المستخدمين' }, { key: 'moderators', label: 'الصلاحيات والمشرفون' }] },
     media: { view: 'media', mediaKind: 'reel' },
     store: {
-      view: 'vip',
-      notice: {
-        title: 'المتجر والعملات وVIP',
-        body: 'تتوفر هنا أدوات إدارة عضوية VIP. إدارة المتجر وتحويلات العملة غير متاحة حاليًا.',
-      },
+      subtabs: [
+        { key: 'marketplace', label: 'إعلانات Market' },
+        { key: 'vip', label: 'إدارة VIP' },
+        { key: 'cash-transactions', label: 'المعاملات النقدية' },
+      ],
     },
     dating: {
       notice: {
@@ -61,6 +61,7 @@
 
   const hideLegacyPanels = () => {
     $$('[data-admin-view-panel]').forEach((panel) => { panel.hidden = true; });
+    $$('[data-admin-section-panel]').forEach((panel) => { panel.hidden = true; });
     $$('[data-admin-view]').forEach((button) => button.classList.remove('is-active'));
   };
 
@@ -106,6 +107,7 @@
   };
 
   const showTool = (view, mediaKind) => {
+    $$('[data-admin-section-panel]').forEach((panel) => { panel.hidden = true; });
     if (!view) { hideLegacyPanels(); return; }
     if (!showLegacyView(view)) return;
     selectMediaKind(mediaKind);
@@ -138,6 +140,13 @@
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
+    const customPanel = $(`[data-admin-section-panel="${subtabKey}"]`);
+    if (customPanel) {
+      hideLegacyPanels();
+      customPanel.hidden = false;
+      document.dispatchEvent(new CustomEvent('iqz:admin-section-panel-open', { detail: { key: subtabKey } }));
+      return;
+    }
     showTool(subtab.key, null);
   };
 

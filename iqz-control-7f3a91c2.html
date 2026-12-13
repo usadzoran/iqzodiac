@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./styles.css?v=admin-rebuild-20261207" />
   <link rel="stylesheet" href="./admin-users.css?v=media-category-manage-20261211" />
   <link rel="stylesheet" href="./site-builder.css?v=site-builder-20261207" />
-  <link rel="stylesheet" href="./admin-sections.css?v=admin-section-tabs-20261211" />
+  <link rel="stylesheet" href="./admin-sections.css?v=admin-section-tabs-20261213-market-tabs" />
   <link rel="stylesheet" href="./admin-referrals.css?v=admin-referrals-20261213" />
 </head>
 <body class="admin-users-page">
@@ -247,6 +247,20 @@
       </div>
       <section class="admin-card admin-table-card referral-links-card"><div class="admin-toolbar-heading"><div><p class="admin-kicker">INVITE HISTORY</p><h3>روابط الإحالة المنشأة</h3></div><button class="admin-button" id="referral-links-refresh" type="button">تحديث</button></div><div id="referral-links-status" class="referral-status-text" role="status" aria-live="polite">جارٍ تحميل الدعوات…</div><div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>الدعوة</th><th>الأقسام المسموحة</th><th>المستفيد</th><th>الحالة</th><th>الرابط</th></tr></thead><tbody id="referral-links-body"></tbody></table></div><div id="referral-links-empty" class="admin-empty" hidden>لم تُنشأ روابط إحالة بعد.</div></section>
     </section>
+
+    <section class="admin-card admin-table-card store-market-panel" data-admin-section-panel="marketplace" hidden>
+      <div class="admin-toolbar-heading"><div><p class="admin-kicker">MARKETPLACE LISTINGS</p><h2>الإعلانات المنشورة في Market</h2><p class="admin-subtitle">هذه هي عروض المنتجات والخدمات النشطة الظاهرة في قسم Market.</p></div><button class="admin-button" id="store-market-refresh" type="button">تحديث الإعلانات</button></div>
+      <p id="store-market-status" class="referral-status-text" role="status" aria-live="polite">اضغط تحديث الإعلانات لتحميل العروض المنشورة.</p>
+      <div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>الإعلان</th><th>النوع والتصنيف</th><th>البائع</th><th>السعر</th><th>الموقع</th><th>تاريخ النشر</th></tr></thead><tbody id="store-market-body"></tbody></table></div>
+      <div id="store-market-empty" class="admin-empty" hidden>لا توجد إعلانات نشطة في Market حاليًا.</div>
+    </section>
+
+    <section class="admin-card store-cash-panel" data-admin-section-panel="cash-transactions" hidden>
+      <p class="admin-kicker">CASH TRANSACTIONS · COMING LATER</p>
+      <h2>المعاملات النقدية</h2>
+      <p>هذا القسم مخصص لاحقًا لشحن حسابات المستخدمين ومراجعة المعاملات النقدية. لم تُفعّل عمليات الشحن أو تعديل الأرصدة بعد، ولن تُجرى أي معاملة من هذه الواجهة حاليًا.</p>
+      <span class="admin-cash-status">غير مفعّل حاليًا</span>
+    </section>
   </main>
 
   <dialog id="user-edit-dialog" class="admin-dialog">
@@ -324,7 +338,8 @@
   <script src="./admin-media.js?v=moderator-panel-20261212"></script>
   <script src="./admin-movies.js?v=movies-admin-20261211"></script>
   <script src="./admin-vip.js?v=admin-vip-20261210"></script>
-  <script src="./admin-sections.js?v=admin-section-tabs-20261213-store-cleanup"></script>
+  <script src="./admin-sections.js?v=admin-section-tabs-20261213-market-tabs"></script>
+  <script src="./admin-marketplace.js?v=admin-market-listings-20261213"></script>
   <script src="./admin-referrals.js?v=admin-referrals-20261213"></script>
 </body>
 </html>
