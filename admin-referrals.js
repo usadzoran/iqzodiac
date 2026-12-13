@@ -64,17 +64,26 @@
   };
 
   const referralUrl = (token) => new URL(`./signup.html?ref=${encodeURIComponent(token)}`, window.location.href).href;
-  const drawQr = (token) => {
+  const drawQr = async (token) => {
     const canvas = $('#referral-result-qr');
     if (!canvas) return;
     const url = referralUrl(token);
+    const downloadButton = $('#referral-result-download');
+    canvas.width = 220;
+    canvas.height = 220;
+    canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    if (downloadButton) downloadButton.disabled = true;
     if (!window.QRCode?.toCanvas) {
       setStatus('#referral-result-status', 'تعذر تحميل مولّد رمز QR. يمكنك نسخ الرابط أدناه.', true);
       return;
     }
-    window.QRCode.toCanvas(canvas, url, { width: 220, margin: 2, color: { dark: '#102542', light: '#ffffff' } }, (error) => {
-      if (error) setStatus('#referral-result-status', 'تعذر رسم رمز QR. يمكنك نسخ الرابط أدناه.', true);
-    });
+    try {
+      await window.QRCode.toCanvas(canvas, url, { width: 220, margin: 2, color: { dark: '#102542', light: '#ffffff' } });
+      if (downloadButton) downloadButton.disabled = false;
+    } catch (error) {
+      console.warn('Referral QR could not be rendered.', error);
+      setStatus('#referral-result-status', 'تعذر رسم رمز QR. يمكنك نسخ الرابط أدناه.', true);
+    }
   };
 
   const showInvite = (link) => {
@@ -120,7 +129,7 @@
       ]);
       if (sectionsError) throw sectionsError;
       if (linksError) throw linksError;
-      state.sections = Array.isArray(sections) ? sections.filter((section) => section.is_active) : [];
+      state.sections = Array.isArray(sections) ? sections.filter((section) => section.is_active && section.surface_type !== 'admin') : [];
       state.links = Array.isArray(links) ? links : [];
       renderSections();
       renderLinks();
@@ -182,7 +191,7 @@
 
   const downloadQr = () => {
     const canvas = $('#referral-result-qr');
-    if (!canvas || !canvas.width) return;
+    if (!canvas || !canvas.width || $('#referral-result-download').disabled) return;
     const anchor = document.createElement('a');
     anchor.href = canvas.toDataURL('image/png');
     anchor.download = $('#referral-result-download').dataset.filename || 'iqzodiac-referral.png';

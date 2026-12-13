@@ -28,6 +28,23 @@
   };
 
   const sectionForLocation = () => sectionForUrl(window.location.href);
+  const showAccessFailure = () => {
+    document.body.replaceChildren();
+    const message = document.createElement('main');
+    message.className = 'referral-access-denied';
+    message.style.cssText = 'min-height:100vh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:#07111f;color:#f5f7fb;text-align:center;font:16px/1.6 system-ui,sans-serif';
+    const heading = document.createElement('h1');
+    heading.textContent = 'تعذر التحقق من صلاحية الوصول';
+    const text = document.createElement('p');
+    text.textContent = 'لم نعرض محتوى الصفحة لحين التحقق من الأذونات. أعد تحميل الصفحة بعد التأكد من اتصالك بالإنترنت.';
+    const reload = document.createElement('button');
+    reload.type = 'button';
+    reload.textContent = 'إعادة المحاولة';
+    reload.style.cssText = 'padding:10px 16px;border:0;border-radius:10px;background:#51c9b3;color:#07111f;font:inherit;font-weight:700;cursor:pointer';
+    reload.addEventListener('click', () => window.location.reload());
+    message.append(heading, text, reload);
+    document.body.append(message);
+  };
   const removeLinkOrFeature = (anchor) => {
     const card = anchor.closest('.discover-card, .section-card, [data-discover-section-card]');
     if (card) { card.remove(); return; }
@@ -38,12 +55,14 @@
 
   const run = async () => {
     try {
-      if (!window.IQZodiacSupabase?.ready) return;
+      if (!window.IQZodiacSupabase?.ready) { showAccessFailure(); return; }
       const client = await window.IQZodiacSupabase.ready;
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
-      if (sessionError || !sessionData?.session) return;
+      if (sessionError) { showAccessFailure(); return; }
+      if (!sessionData?.session) return;
       const { data, error } = await client.rpc('iqzodiac_my_section_access');
-      if (error || !data?.restricted) return;
+      if (error || typeof data?.restricted !== 'boolean' || !Array.isArray(data.sections)) { showAccessFailure(); return; }
+      if (!data.restricted) return;
 
       const allowed = new Set(Array.isArray(data.sections) ? data.sections : []);
       const prune = (root = document) => {
@@ -86,6 +105,7 @@
       }
     } catch (error) {
       console.warn('Referral section access could not be checked.', error);
+      showAccessFailure();
     }
   };
 
