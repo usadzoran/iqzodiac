@@ -8,7 +8,7 @@
     'profile.html': 'profile', 'audio-rooms.html': 'audio_rooms', 'rooms.html': 'audio_rooms',
     'live.html': 'live', 'vip-live.html': 'live', 'vip.html': 'live', 'youtube.html': 'youtube',
     'movies.html': 'movies', 'news.html': 'news', 'messages.html': 'messages',
-    'wallet.html': 'profile', 'discovery-profile.html': 'discovery_profile',
+    'wallet.html': 'vault', 'discovery-profile.html': 'discovery_profile',
   };
   const routeForSection = {
     home: './home.html', match: './match.html', daily: './daily.html', discover: './discover.html',
@@ -71,8 +71,8 @@
           if (section && !allowed.has(section)) removeLinkOrFeature(anchor);
         });
         if (!allowed.has('vault')) document.querySelector('#vault-card')?.remove();
-        if (sectionForLocation() === 'vault' && !allowed.has('discover')) {
-          document.querySelectorAll('.discover-card').forEach((card) => { if (card.id !== 'vault-card') card.remove(); });
+        if (sectionForLocation() === 'vault' && !allowed.has('vault')) {
+          document.querySelectorAll('.discover-card').forEach((card) => card.remove());
         }
       };
       prune();
