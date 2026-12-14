@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'iqzodiac-pages-v1';
+const CACHE_NAME = 'iqzodiac-pages-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
