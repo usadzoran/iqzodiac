@@ -1489,7 +1489,10 @@ body.reel-page .reel-card.is-wide-view .reel-more-menu {
   }
 
   body.reel-page .reel-card-video {
-    max-height: calc(100dvh - 72px);
+    height: min(calc(100vw * 16 / 9), calc(100dvh - 72px - 156px));
+    max-height: calc(100dvh - 72px - 156px);
+    aspect-ratio: auto;
+    object-fit: cover;
   }
 
   body.reel-page .reel-card-copy {
@@ -1509,5 +1512,32 @@ body.reel-page .reel-card.is-wide-view .reel-more-menu {
     width: 25px;
     height: 25px;
     font-size: 18px;
+  }
+}
+
+/* On compact phones, keep the metadata panel clean and put all actions behind ⋮. */
+@media (max-width: 600px) {
+  body.reel-page .reel-more-menu {
+    justify-content: flex-end;
+  }
+
+  body.reel-page .reel-actions {
+    display: none;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: min(100%, 330px);
+  }
+
+  body.reel-page .reel-card.is-actions-open .reel-actions {
+    display: flex;
+  }
+
+  body.reel-page .reel-card.is-actions-open .reel-more-menu {
+    align-items: flex-start;
+  }
+
+  body.reel-page .reel-card.is-actions-open .reel-action {
+    flex: 0 1 62px;
   }
 }
