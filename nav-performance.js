@@ -2,7 +2,10 @@
   'use strict';
 
   const prefetched = new Set();
-  const canPrefetch = () => navigator.onLine !== false && !navigator.connection?.saveData;
+  const canPrefetch = () => {
+    const isGitHubPages = /(^|\.)github\.io$/i.test(window.location.hostname);
+    return !isGitHubPages && navigator.onLine !== false && !navigator.connection?.saveData;
+  };
 
   const isLocalPage = (anchor) => {
     if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return false;
