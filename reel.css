@@ -1263,3 +1263,251 @@ body.reel-wide-view .reel-more-menu { display: none !important; }
   .reel-more-menu { right: 10px; }
   .reel-actions { right: 0; bottom: 52px; }
 }
+
+
+/* Reels layout refresh: video first, metadata and actions in a separate panel. */
+body.reel-page {
+  padding-top: 0 !important;
+  padding-bottom: max(82px, env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+/* The global site navigation is the only header above the video. */
+body.reel-page .reel-topbar {
+  display: none;
+}
+
+body.reel-page .reel-app {
+  inset: 0;
+  padding-top: 86px;
+  padding-bottom: max(82px, env(safe-area-inset-bottom, 0px));
+}
+
+body.reel-page .reel-feed {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  scroll-padding-block: 0;
+  scroll-snap-type: y proximity;
+  background: #05070c;
+}
+
+body.reel-page .reel-card {
+  display: flex;
+  width: min(100%, 760px);
+  height: auto;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0 auto 22px;
+  overflow: visible;
+  scroll-snap-align: start;
+  background: #080a10;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 0 0 18px 18px;
+}
+
+body.reel-page .reel-card::after {
+  display: none;
+}
+
+body.reel-page .reel-card-video {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - 86px);
+  object-fit: contain;
+  background: #000;
+  border-radius: 0;
+}
+
+body.reel-page .reel-video-tap-hint,
+body.reel-page .reel-wide-pause-button {
+  display: none !important;
+}
+
+body.reel-page .reel-card-copy {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  width: 100%;
+  max-width: none;
+  padding: 16px 16px 4px;
+  direction: inherit;
+  text-shadow: none;
+  background: linear-gradient(180deg, #111827, #0b101c);
+}
+
+body.reel-page .reel-card-author {
+  margin-bottom: 10px;
+}
+
+body.reel-page .reel-card-author-link {
+  color: #f8fbff;
+}
+
+body.reel-page .reel-card-caption {
+  color: #e4e8f1;
+  text-shadow: none;
+}
+
+body.reel-page .reel-card-meta {
+  color: #8d98aa;
+  text-shadow: none;
+}
+
+body.reel-page .reel-more-menu {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 14px;
+  background: #0b101c;
+  border-radius: 0 0 18px 18px;
+}
+
+body.reel-page .reel-more-button {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0 0 7px;
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.06);
+  box-shadow: none;
+  color: #e9eff8;
+}
+
+body.reel-page .reel-actions {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 5px;
+  max-height: none;
+  width: auto;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body.reel-page .reel-action {
+  min-width: 0;
+  flex: 1 1 0;
+  gap: 2px;
+  padding: 5px 3px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 11px;
+  background: rgba(255,255,255,.045);
+  color: #eef3fb;
+  text-shadow: none;
+}
+
+body.reel-page .reel-action-icon {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  font-size: 19px;
+  text-shadow: none;
+}
+
+body.reel-page .reel-action-count,
+body.reel-page .reel-action-label {
+  max-width: 100%;
+  color: #aeb8c8;
+  font-size: 7px;
+  text-shadow: none;
+}
+
+body.reel-page .reel-action-count:empty {
+  display: none;
+}
+
+body.reel-page .reel-card.is-controls-hidden .reel-actions,
+body.reel-page .reel-card.is-controls-hidden .reel-card-copy {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Fullscreen remains a clean video mode and is intentionally exempt from the feed layout. */
+body.reel-page .reel-card.is-wide-view,
+body.reel-page .reel-card.is-wide-view:fullscreen,
+body.reel-page .reel-card.is-wide-view:-webkit-full-screen {
+  display: block;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+body.reel-page .reel-card.is-wide-view .reel-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+body.reel-page .reel-card.is-wide-view .reel-card-copy,
+body.reel-page .reel-card.is-wide-view .reel-more-menu {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  body.reel-page .reel-app {
+    padding-top: 72px;
+  }
+
+  body.reel-page .reel-card-video {
+    max-height: calc(100dvh - 72px);
+  }
+
+  body.reel-page .reel-card-copy {
+    padding-inline: 12px;
+  }
+
+  body.reel-page .reel-more-menu {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  body.reel-page .reel-action-label {
+    font-size: 6px;
+  }
+
+  body.reel-page .reel-action-icon {
+    width: 25px;
+    height: 25px;
+    font-size: 18px;
+  }
+}
