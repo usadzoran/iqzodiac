@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'iqzodiac-pages-v2';
+const CACHE_NAME = 'iqzodiac-pages-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -20,8 +20,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
+    const networkFirst = request.mode === 'navigate' || url.pathname.endsWith('.css');
+    if (!networkFirst) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+    }
     try {
       const response = await fetch(request);
       if (response.ok && (request.mode === 'navigate' || response.type === 'basic')) {
@@ -30,6 +33,8 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     } catch (error) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
       if (request.mode === 'navigate') {
         const fallback = await caches.match('./index.html');
         if (fallback) return fallback;
