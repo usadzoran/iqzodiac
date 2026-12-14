@@ -155,8 +155,27 @@
 .theme-option-swatch.pink { background: linear-gradient(135deg, #ff9dcc, #e0a7ff); }
 .theme-option-swatch.glass { background: linear-gradient(135deg, #ffffff, #b9e7ee); }
 
+.profile-theme-card { padding: clamp(20px, 3vw, 32px); }
+.profile-theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.profile-theme-option { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink); cursor: pointer; text-align: start; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.profile-theme-option:hover, .profile-theme-option:focus-visible { border-color: var(--cyan); outline: none; transform: translateY(-2px); }
+.profile-theme-option.is-selected { border-color: var(--cyan); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 24%, transparent), 0 12px 28px rgba(0,0,0,.14); }
+.profile-theme-option > span:last-child { display: grid; gap: 4px; }
+.profile-theme-option strong { font-size: 12px; }
+.profile-theme-option small { color: var(--muted); font-size: 10px; line-height: 1.4; }
+.profile-theme-preview { display: block; min-height: 76px; border: 1px solid rgba(127,145,165,.35); border-radius: 10px; }
+.profile-theme-preview.original { background: linear-gradient(135deg, #0b1020 18%, #172c4b 55%, #83e5e8); }
+.profile-theme-preview.pink { background: linear-gradient(135deg, #180b16 18%, #5b214d 55%, #ff9dcc); }
+.profile-theme-preview.glass { background: linear-gradient(135deg, #f8fcff 18%, #dceef4 55%, #8bdce5); }
+.profile-theme-status { min-height: 18px; margin: 14px 0 0; color: var(--cyan); font: 10px "DM Mono", monospace; }
+
+body.profile-page #iqz-theme-switcher { display: none; }
+
 @media (max-width: 620px) {
   #iqz-theme-switcher { top: 10px; right: 10px; }
   .theme-toggle { min-height: 32px; padding: 6px 9px; }
   .theme-toggle-label { display: none; }
+  .profile-theme-grid { grid-template-columns: 1fr; }
+  .profile-theme-option { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 12px; }
+  .profile-theme-preview { min-height: 58px; }
 }

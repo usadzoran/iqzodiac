@@ -29,7 +29,7 @@ const setupProfileTabs = () => {
 
   const tabs = [
     ['overview', '◉', 'Overview'], ['gallery', '▧', 'Photos'], ['reels', '▶', 'Reels'],
-    ['community', '◎', 'Community'], ['notifications', '◌', 'Notifications'], ['privacy', '◇', 'Privacy'], ['gifts', '🎁', 'Gifts'], ['account', '◈', 'Account'],
+    ['community', '◎', 'Community'], ['notifications', '◌', 'Notifications'], ['privacy', '◇', 'Privacy'], ['gifts', '🎁', 'Gifts'], ['account', '◈', 'Account'], ['themes', '◐', 'Themes'],
   ];
   const nav = document.createElement('nav');
   nav.id = 'profile-tab-nav'; nav.className = 'profile-tab-nav'; nav.setAttribute('aria-label', 'Profile sections'); nav.setAttribute('role', 'tablist');
@@ -48,6 +48,23 @@ const setupProfileTabs = () => {
   panel.privacy.append(document.querySelector('#private-info'), document.querySelector('#gallery-privacy-settings'));
   panel.gifts.append(giftCatalog);
   panel.account.append(identityCard, compatibilityCard, walletCard, actions);
+  panel.themes.innerHTML = '<section class="profile-card profile-theme-card" aria-labelledby="profile-themes-title"><div class="card-heading"><div><p class="card-kicker">09 / Appearance</p><h2 id="profile-themes-title">Choose your theme</h2></div><span class="privacy-badge">SAVED ON THIS DEVICE</span></div><p class="section-intro">Change the colors of IQZodiac. Your choice is applied immediately and remembered on this device.</p><div class="profile-theme-grid" role="radiogroup" aria-label="Choose theme"><button type="button" class="profile-theme-option" data-profile-theme="original" role="radio"><span class="profile-theme-preview original" aria-hidden="true"></span><span><strong>Original</strong><small>IQZodiac colors</small></span></button><button type="button" class="profile-theme-option" data-profile-theme="pink" role="radio"><span class="profile-theme-preview pink" aria-hidden="true"></span><span><strong>Pink</strong><small>Soft pink interface</small></span></button><button type="button" class="profile-theme-option" data-profile-theme="glass" role="radio"><span class="profile-theme-preview glass" aria-hidden="true"></span><span><strong>White glass</strong><small>Transparent light interface</small></span></button></div><p class="profile-theme-status" id="profile-theme-status" role="status" aria-live="polite"></p></section>';
+  const themeOptions = [...panel.themes.querySelectorAll('[data-profile-theme]')];
+  const updateThemeSelection = (theme) => themeOptions.forEach((option) => { const active = option.dataset.profileTheme === theme; option.classList.toggle('is-selected', active); option.setAttribute('aria-checked', String(active)); });
+  const applyProfileTheme = (theme) => {
+    const validThemes = new Set(['original', 'pink', 'glass']);
+    const next = validThemes.has(theme) ? theme : 'original';
+    document.documentElement.dataset.iqzTheme = next;
+    try { window.localStorage.setItem('iqzodiac-theme', next); } catch (_) { /* keep the current session theme */ }
+    updateThemeSelection(next);
+    const status = panel.themes.querySelector('#profile-theme-status');
+    if (status) status.textContent = `${next === 'pink' ? 'Pink' : next === 'glass' ? 'White glass' : 'Original'} theme selected.`;
+    document.documentElement.dispatchEvent(new CustomEvent('iqzodiac:themechange', { detail: { theme: next } }));
+  };
+  themeOptions.forEach((option) => option.addEventListener('click', () => applyProfileTheme(option.dataset.profileTheme)));
+  let savedTheme = 'original';
+  try { savedTheme = window.localStorage.getItem('iqzodiac-theme') || 'original'; } catch (_) { /* default theme */ }
+  updateThemeSelection(savedTheme);
   if (socialGrid) socialGrid.remove();
   profileGrid.remove();
 
