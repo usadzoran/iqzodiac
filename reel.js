@@ -977,6 +977,7 @@
     const deleteButton = card.querySelector('.reel-delete-button');
     const moreButton = card.querySelector('.reel-more-button');
     const actions = card.querySelector('.reel-actions');
+    const primaryActions = card.querySelector('.reel-primary-actions');
 
     moreButton?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -985,6 +986,7 @@
       moreButton.setAttribute('aria-expanded', String(open));
     });
     actions?.addEventListener('click', () => closeActionsMenu(card), true);
+    primaryActions?.addEventListener('click', () => closeActionsMenu(card), true);
     document.addEventListener('click', (event) => {
       if (!card.contains(event.target)) closeActionsMenu(card);
     });
@@ -1150,6 +1152,7 @@
     const authorName = row.display_name || row.handle || (language() === 'ar' ? 'عضو في المدار' : 'Orbit Member');
     const copyNode = document.createElement('div');
     copyNode.className = 'reel-card-copy';
+    copyNode.dir = 'auto';
     const author = document.createElement('div');
     author.className = 'reel-card-author';
     const profile = row.profile || null;
@@ -1158,18 +1161,26 @@
     authorLink.href = `./reel-profile.html?user=${encodeURIComponent(row.author_id)}`;
     authorLink.setAttribute('aria-label', language() === 'ar' ? 'فتح ملف المنشئ' : 'Open creator profile');
     authorLink.append(makeAvatar(profile, authorName));
-    author.append(authorLink);
-    copyNode.append(author);
+    const authorCopy = document.createElement('div');
+    authorCopy.className = 'reel-card-author-copy';
+    const authorNameLink = document.createElement('a');
+    authorNameLink.className = 'reel-card-author-link reel-card-author-name';
+    authorNameLink.href = authorLink.href;
+    authorNameLink.textContent = authorName;
+    authorCopy.append(authorNameLink);
     if (row.caption) {
       const caption = document.createElement('p');
       caption.className = 'reel-card-caption';
       caption.textContent = row.caption;
-      copyNode.append(caption);
+      caption.dir = 'auto';
+      authorCopy.append(caption);
     }
     const meta = document.createElement('div');
     meta.className = 'reel-card-meta';
     meta.textContent = `${formatDate(row.created_at)} · ${t('duration', Number(row.duration_seconds || 0))}`;
-    copyNode.append(meta);
+    authorCopy.append(meta);
+    author.append(authorLink, authorCopy);
+    copyNode.append(author);
 
     const actions = document.createElement('div');
     actions.className = 'reel-actions';
@@ -1188,8 +1199,19 @@
     moreButton.setAttribute('title', language() === 'ar' ? 'المزيد من الإجراءات' : 'More Reel actions');
     moreButton.setAttribute('aria-expanded', 'false');
     moreButton.textContent = '⋮';
+    const primaryActions = document.createElement('div');
+    primaryActions.className = 'reel-primary-actions';
+    primaryActions.setAttribute('role', 'group');
+    primaryActions.setAttribute('aria-label', language() === 'ar' ? 'التفاعلات' : 'Reel interactions');
+    ['.reel-like-button', '.reel-comment-button', '.reel-share-button'].forEach((selector) => {
+      const action = actions.querySelector(selector);
+      if (action) primaryActions.append(action);
+    });
     actionMenu.append(moreButton, actions);
-    card.append(video, playHint, pauseButton, copyNode, actionMenu);
+    const footer = document.createElement('div');
+    footer.className = 'reel-card-footer';
+    footer.append(copyNode, primaryActions, actionMenu);
+    card.append(video, playHint, pauseButton, footer);
     bindCardActions(card, row);
     if (reelObserver) reelObserver.observe(video);
     return card;
