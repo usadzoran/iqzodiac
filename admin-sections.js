@@ -45,6 +45,7 @@
       },
     },
     referrals: { view: 'referrals' },
+    'ai-management': { subtabs: [{ key: 'ai-management', label: 'AI Management' }] },
     design: { view: 'design' },
     live: {
       notice: {

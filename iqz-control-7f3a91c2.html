@@ -46,6 +46,7 @@
         <button class="admin-section-tab" type="button" data-admin-section-tab="design"><span class="admin-section-tab-number">08</span><span>تصميم الموقع</span></button>
         <button class="admin-section-tab" type="button" data-admin-section-tab="live"><span class="admin-section-tab-number">09</span><span>البث المباشر</span></button>
         <button class="admin-section-tab" type="button" data-admin-section-tab="referrals"><span class="admin-section-tab-number">10</span><span>الإحالات</span></button>
+        <button class="admin-section-tab" type="button" data-admin-section-tab="ai-management"><span class="admin-section-tab-number">11</span><span>AI Management</span></button>
       </nav>
       <nav id="admin-section-subtabs" class="admin-section-subtabs" aria-label="أدوات القسم" hidden></nav>
       <section id="admin-section-notice" class="admin-card admin-section-notice" aria-live="polite" hidden>
@@ -246,6 +247,29 @@
         </section>
       </div>
       <section class="admin-card admin-table-card referral-links-card"><div class="admin-toolbar-heading"><div><p class="admin-kicker">INVITE HISTORY</p><h3>روابط الإحالة المنشأة</h3></div><button class="admin-button" id="referral-links-refresh" type="button">تحديث</button></div><div id="referral-links-status" class="referral-status-text" role="status" aria-live="polite">جارٍ تحميل الدعوات…</div><div class="admin-table-scroll"><table class="admin-users-table"><thead><tr><th>الدعوة</th><th>الأقسام المسموحة</th><th>المستفيد</th><th>الحالة</th><th>الرابط</th></tr></thead><tbody id="referral-links-body"></tbody></table></div><div id="referral-links-empty" class="admin-empty" hidden>لم تُنشأ روابط إحالة بعد.</div></section>
+    </section>
+
+    <section id="ai-management-content" class="admin-card ai-management-panel" data-admin-section-panel="ai-management" hidden aria-labelledby="ai-management-title">
+      <div class="builder-intro ai-management-intro">
+        <div><p class="admin-kicker">AI MANAGEMENT</p><h2 id="ai-management-title">إدارة صلاحيات الذكاء الاصطناعي</h2><p>ستتمكن من تحديد ما يستطيع AI Agent قراءته أو تنفيذه داخل الموقع بعد إنشاء الوكيل وربطه رسميًا.</p></div>
+        <span class="ai-management-status" aria-label="حالة AI Agent">DISABLED · AGENT REQUIRED</span>
+      </div>
+      <div class="ai-management-locked" role="status" aria-live="polite">
+        <span class="ai-management-lock" aria-hidden="true">⌁</span>
+        <div><h3>AI Management غير مفعّل حاليًا</h3><p>لم يتم إنشاء AI Agent بعد. ستبقى كل الصلاحيات معطلة ولن يتمكن أي وكيل من الوصول إلى بيانات المستخدمين أو تنفيذ إجراءات داخل الموقع.</p></div>
+      </div>
+      <fieldset class="ai-permission-fieldset" disabled>
+        <legend>صلاحيات AI Agent</legend>
+        <div class="ai-permission-grid">
+          <label><input type="checkbox"><span><strong>قراءة بيانات المستخدمين</strong><small>عرض الملفات والبيانات المسموحة فقط.</small></span></label>
+          <label><input type="checkbox"><span><strong>مساعدة المستخدمين</strong><small>الرد على الأسئلة والطلبات العامة.</small></span></label>
+          <label><input type="checkbox"><span><strong>قراءة المحتوى</strong><small>تحليل المنشورات وReels والفيديوهات.</small></span></label>
+          <label><input type="checkbox"><span><strong>إرسال الإشعارات</strong><small>إرسال رسائل أو تنبيهات بعد اعتماد الوكيل.</small></span></label>
+          <label><input type="checkbox"><span><strong>تنفيذ إجراءات الإدارة</strong><small>مقفلة افتراضيًا وتحتاج موافقة صريحة.</small></span></label>
+          <label><input type="checkbox"><span><strong>الوصول إلى التقارير</strong><small>قراءة البلاغات والإحصاءات الإدارية.</small></span></label>
+        </div>
+      </fieldset>
+      <div class="ai-management-actions"><button class="admin-button" type="button" disabled>إنشاء AI Agent أولًا</button><button class="admin-button admin-button-primary" type="button" disabled>حفظ صلاحيات AI</button></div>
     </section>
 
     <section class="admin-card admin-table-card store-market-panel" data-admin-section-panel="marketplace" hidden>
