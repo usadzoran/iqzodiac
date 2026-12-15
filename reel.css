@@ -1549,3 +1549,13 @@ body.reel-page .reel-card.is-wide-view .reel-card-video { position: absolute; in
   body.reel-page .reel-card-caption { font-size: 11px; }
   body.reel-page .reel-topbar { inset-block-start: 4px; }
 }
+
+
+/* Keep the header clean; language and creation actions live in the Reel overflow menu. */
+body.reel-page .reel-topbar-actions {
+  display: none !important;
+}
+
+body.reel-page.reel-no-reels .reel-topbar-actions {
+  display: flex !important;
+}

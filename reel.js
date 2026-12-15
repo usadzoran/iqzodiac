@@ -82,7 +82,7 @@
       noComments: 'No comments yet. Start the conversation.', commentsFailed: 'Comments could not be loaded.', commentBy: (name) => `Comment by ${name}`,
       copied: 'Link copied.', shareTitle: 'Share this Reel', shareText: 'Watch this Reel on IQZodiac',
       duration: (seconds) => `${Math.round(seconds)}s`, count: (number) => new Intl.NumberFormat(language() === 'ar' ? 'ar' : 'en').format(number),
-      processing: (percent) => `Preparing edited video… ${percent}%`,
+      processing: (percent) => `Preparing edited video… ${percent}%`, languageAction: 'Change language',
     },
     ar: {
       loading: 'جارٍ تحميل Reels…', empty: 'لا توجد Reels منشورة بعد. كن أول من يشارك واحدة.', unavailable: 'تعذّر تحميل Reels مؤقتًا. حاول مجددًا لاحقًا.',
@@ -95,12 +95,24 @@
       noComments: 'لا توجد تعليقات بعد. ابدأ الحوار.', commentsFailed: 'تعذّر تحميل التعليقات.', commentBy: (name) => `تعليق من ${name}`,
       copied: 'تم نسخ الرابط.', shareTitle: 'مشاركة هذا الـ Reel', shareText: 'شاهد هذا الـ Reel على IQZodiac',
       duration: (seconds) => `${Math.round(seconds)} ث`, count: (number) => new Intl.NumberFormat('ar').format(number),
-      processing: (percent) => `جارٍ تجهيز الفيديو المعدّل… ${percent}٪`,
+      processing: (percent) => `جارٍ تجهيز الفيديو المعدّل… ${percent}٪`, languageAction: 'تغيير اللغة',
     },
   };
   const t = (key, ...args) => {
     const value = copy[language()][key];
     return typeof value === 'function' ? value(...args) : value;
+  };
+  const localizeReelMenuActions = () => {
+    document.querySelectorAll('.reel-language-menu-action').forEach((button) => {
+      const label = button.querySelector('.reel-action-label');
+      if (label) label.textContent = t('languageAction');
+      button.setAttribute('aria-label', t('languageAction'));
+    });
+    document.querySelectorAll('.reel-create-menu-action').forEach((button) => {
+      const label = button.querySelector('.reel-action-label');
+      if (label) label.textContent = t('create');
+      button.setAttribute('aria-label', t('create'));
+    });
   };
   const pinnedCommentText = (kind) => {
     const labels = language() === 'ar'
@@ -208,6 +220,7 @@
     feedStatus.dataset.kind = kind;
     feedStatus.textContent = message;
     feedStatus.classList.toggle('is-error', isError);
+    document.body.classList.toggle('reel-no-reels', kind === 'empty' || kind === 'error');
   };
 
   const readDuration = (file) => new Promise((resolve, reject) => {
@@ -957,6 +970,7 @@
       try { await client.storage.from(MEDIA_BUCKET).remove([row.media_path]); } catch { /* The database row is already removed; storage cleanup can be retried administratively. */ }
       if (wideViewCard === card) await exitWideView();
       card.remove();
+      if (!feed.querySelector('.reel-card')) setFeedMessage('empty', t('empty'));
       reelById.delete(row.id);
       showToast(t('deleted'));
     } catch (error) {
@@ -1138,10 +1152,6 @@
     video.setAttribute('aria-label', language() === 'ar' ? 'فيديو Reel' : 'Reel video');
     video.setAttribute('tabindex', '0');
 
-    const playHint = document.createElement('span');
-    playHint.className = 'reel-video-tap-hint';
-    playHint.setAttribute('aria-hidden', 'true');
-    playHint.textContent = '▶';
     const pauseButton = document.createElement('button');
     pauseButton.className = 'reel-wide-pause-button';
     pauseButton.type = 'button';
@@ -1190,6 +1200,25 @@
     reportButton.type = 'button'; reportButton.className = 'reel-action'; reportButton.dataset.reportSection = 'reels'; reportButton.dataset.reportId = row.id; reportButton.setAttribute('aria-label', 'الإبلاغ عن هذا الريل');
     reportButton.innerHTML = '<span class="reel-action-icon" aria-hidden="true">⚑</span><span class="reel-action-label">إبلاغ</span>';
     actions.append(reportButton);
+    const languageAction = document.createElement('button');
+    languageAction.type = 'button';
+    languageAction.className = 'reel-action reel-language-menu-action';
+    languageAction.innerHTML = `<span class="reel-action-icon" aria-hidden="true">文</span><span class="reel-action-label">${escapeHTML(t('languageAction'))}</span>`;
+    languageAction.setAttribute('aria-label', t('languageAction'));
+    languageAction.addEventListener('click', (event) => {
+      event.stopPropagation();
+      document.querySelector('[data-language-toggle]')?.click();
+    });
+    const createAction = document.createElement('button');
+    createAction.type = 'button';
+    createAction.className = 'reel-action reel-create-menu-action';
+    createAction.innerHTML = `<span class="reel-action-icon" aria-hidden="true">＋</span><span class="reel-action-label">${escapeHTML(t('create'))}</span>`;
+    createAction.setAttribute('aria-label', t('create'));
+    createAction.addEventListener('click', (event) => {
+      event.stopPropagation();
+      byId('open-reel-create')?.click();
+    });
+    actions.append(languageAction, createAction);
     const actionMenu = document.createElement('div');
     actionMenu.className = 'reel-more-menu';
     const moreButton = document.createElement('button');
@@ -1211,7 +1240,7 @@
     const footer = document.createElement('div');
     footer.className = 'reel-card-footer';
     footer.append(copyNode, primaryActions, actionMenu);
-    card.append(video, playHint, pauseButton, footer);
+    card.append(video, pauseButton, footer);
     bindCardActions(card, row);
     if (reelObserver) reelObserver.observe(video);
     return card;
@@ -1503,6 +1532,7 @@
   };
 
   document.addEventListener('iqzodiac:languagechange', localizeEditor);
+  document.addEventListener('iqzodiac:languagechange', localizeReelMenuActions);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) activeVideo?.pause();
     else if (activeVideo && activeVideo.isConnected && !(activeVideo === wideViewVideo && activeVideo.dataset.wideViewUserPaused === 'true')) activeVideo.play().catch(() => {});
