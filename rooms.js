@@ -13,11 +13,37 @@
   const formStatus = document.querySelector('#audio-room-form-status');
   const liveForm = document.querySelector('#live-room-form');
   const liveFormStatus = document.querySelector('#live-room-form-status');
+  const liveRecoveryActions = document.querySelector('#live-room-recovery-actions');
+  const liveRetryButton = document.querySelector('#live-room-retry');
+  const liveCancelButton = document.querySelector('#live-room-cancel-pending');
+  const liveSessionStorageKey = 'iqzodiac.pending-live-host-session';
+  const liveSessionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  let pendingLiveSession = null;
+  let liveHostActionInProgress = false;
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const dateLabel = (value) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
   let liveRooms = []; let audioRooms = [];
   let currentUserId = null;
   let autoJoinedLiveId = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem(liveSessionStorageKey) || 'null');
+    if (saved && liveSessionIdPattern.test(saved.id) && typeof saved.title === 'string') pendingLiveSession = saved;
+  } catch {}
+  const showLiveRecovery = () => { if (liveRecoveryActions) liveRecoveryActions.hidden = !pendingLiveSession; };
+  const savePendingLiveSession = (session) => { pendingLiveSession = session; try { localStorage.setItem(liveSessionStorageKey, JSON.stringify(session)); } catch {} showLiveRecovery(); };
+  const clearPendingLiveSession = () => { pendingLiveSession = null; try { localStorage.removeItem(liveSessionStorageKey); } catch {} showLiveRecovery(); };
+  const explainLiveFailure = (code) => {
+    if (code === 'NotAllowedError' || code === 'PermissionDeniedError' || /permission|denied/i.test(code)) return 'Camera or microphone access was denied. Allow both permissions in your browser, then retry this same broadcast.';
+    if (code === 'NotFoundError' || code === 'DevicesNotFoundError') return 'A camera or microphone was not found. Connect an available device, then retry this same broadcast.';
+    if (code === 'live_session_start_denied') return 'The connection and media setup succeeded, but the server could not start the broadcast. Retry this same session; no duplicate will be created.';
+    if (code === 'live_host_permission_mismatch') return 'The host permission could not be verified for this session. Retry or cancel the scheduled broadcast.';
+    if (code === 'auth_required') return 'Sign in again, then retry this same broadcast.';
+    return 'The broadcast did not start. Check your connection and device permissions, then retry this same session or cancel it.';
+  };
+  window.addEventListener('iqzodiac-livekit-live-failed', (event) => {
+    const detail = event.detail || {};
+    if (pendingLiveSession?.id === detail.roomId && liveFormStatus) liveFormStatus.textContent = explainLiveFailure(String(detail.code || ''));
+  });
   const normalizeCategory = (value) => ({ Music: 'ترفيه', Gaming: 'ترفيه', Sports: 'ترفيه', 'Beauty & Lifestyle': 'ترفيه', General: 'ترفيه', 'Talk & Advice': 'حرية الرأي', Opinion: 'حرية الرأي', Debate: 'حرية الرأي', Education: 'تكنولوجيا', Technology: 'تكنولوجيا', Tech: 'تكنولوجيا', 'حرية الرأي': 'حرية الرأي', تكنولوجيا: 'تكنولوجيا', ترفيه: 'ترفيه', '+18': '+18' }[String(value || '').trim()] || String(value || 'ترفيه').trim() || 'ترفيه');
   const groupByCategory = (rows) => rows.reduce((groups, row) => { const category = row.category || 'General'; (groups[category] ||= []).push(row); return groups; }, {});
   const renderLive = () => {
@@ -60,6 +86,82 @@
   window.addEventListener('iqzodiac-live-broadcast-closed', (event) => { const detail = event.detail || {}; if (!detail.ended) return; liveRooms = liveRooms.filter((room) => room.id !== detail.roomId); renderLive(); if (status) status.textContent = `${liveRooms.length} بث · ${new Set(liveRooms.map((room) => room.category)).size} فئة`; });
   audioList?.addEventListener('click', async (event) => { const target = event.target.closest('button'); if (!target) return; const room = audioRooms.find((item) => item.id === target.dataset.roomId); if (!room) return; const card = target.closest('.audio-room-card'); if (target.classList.contains('room-join-button')) { target.disabled = true; target.textContent = 'جارٍ الاتصال...'; try { const connected = await window.IQZodiacLiveKit?.joinAudio(room.id, room.title); if (connected) target.textContent = 'متصل'; else { target.disabled = false; target.textContent = 'انضمام'; } } catch (error) { target.disabled = false; target.textContent = error?.message === 'member_removed' ? 'تمت إزالتك' : (error?.message === 'private_room_access_required' ? 'الغرفة خاصة' : 'تعذر الانضمام'); } } else if (target.classList.contains('room-manage-button')) { await renderModerationPanel(room, card); } else if (target.classList.contains('moderation-close')) { const panel = card.querySelector('.room-moderation-panel'); if (panel) panel.hidden = true; } else if (target.classList.contains('moderation-action')) { target.disabled = true; try { const client = await window.IQZodiacSupabase.ready; const { error } = await client.rpc('iqzodiac_moderate_audio_room', { p_room_id: room.id, p_target_user_id: target.dataset.userId, p_action: target.dataset.action }); if (error) throw error; await renderModerationPanel(room, card); } catch (error) { target.disabled = false; target.textContent = error?.message || '操作 فاشلة'; } } });
   form?.addEventListener('submit', async (event) => { event.preventDefault(); formStatus.textContent = 'جاري فتح الغرفة...'; const title = document.querySelector('#audio-room-title').value.trim(); const description = document.querySelector('#audio-room-description').value.trim(); const category = document.querySelector('#audio-room-category').value; const visibility = document.querySelector('#audio-room-visibility').value; const roomSettings = { max_listeners: Number(document.querySelector('#audio-room-max-listeners').value || 50), allow_chat: document.querySelector('#audio-room-chat').checked, welcome_message: document.querySelector('#audio-room-welcome').value.trim() }; try { const client = await window.IQZodiacSupabase.ready; const { error } = await client.rpc('iqzodiac_create_audio_room', { p_title: title, p_description: description, p_category: category, p_visibility: visibility, p_room_settings: roomSettings }); if (error) throw error; form.reset(); document.querySelector('#audio-room-chat').checked = true; formStatus.textContent = visibility === 'private' ? 'تم إنشاء الغرفة الخاصة بنجاح.' : 'تم فتح الغرفة داخل الفئة المحددة.'; await load(); } catch (error) { formStatus.textContent = error?.message || 'تعذر فتح الغرفة.'; } });
-  liveForm?.addEventListener('submit', async (event) => { event.preventDefault(); liveFormStatus.textContent = 'جاري إنشاء البث...'; const title = document.querySelector('#live-room-title').value.trim(); const description = document.querySelector('#live-room-description').value.trim(); const category = document.querySelector('#live-room-category').value; const visibility = document.querySelector('#live-room-visibility').value; const roomSettings = { max_viewers: Number(document.querySelector('#live-room-max-viewers').value || 100), allow_chat: document.querySelector('#live-room-chat').checked, welcome_message: document.querySelector('#live-room-welcome').value.trim() }; try { const client = await window.IQZodiacSupabase.ready; const { error } = await client.rpc('iqzodiac_create_live_session', { p_title: title, p_description: description, p_category: category, p_visibility: visibility, p_room_settings: roomSettings }); if (error) throw error; liveForm.reset(); document.querySelector('#live-room-chat').checked = true; liveFormStatus.textContent = visibility === 'private' ? 'تم إنشاء البث الخاص وجدولته.' : 'تم إنشاء البث وجدولته. يمكنك فتحه من قائمة البث المباشر.'; await load(); } catch (error) { liveFormStatus.textContent = error?.message === 'live_streaming_disabled' ? 'البث المباشر متوقف حاليًا من إعدادات المنصة.' : (error?.message === 'vip_feature_access_denied' ? 'قسم البث المباشر غير مسموح لهذا الحساب.' : (error?.message || 'تعذر إنشاء البث.')); } });
+  const joinPendingLiveSession = async (liveSessionId = pendingLiveSession?.id, title = pendingLiveSession?.title) => {
+    if (!pendingLiveSession || liveHostActionInProgress) return;
+    liveHostActionInProgress = true;
+    if (liveRetryButton) liveRetryButton.disabled = true;
+    if (liveCancelButton) liveCancelButton.disabled = true;
+    const connectingMessage = 'Connecting as host and enabling camera and microphone…';
+    liveFormStatus.textContent = connectingMessage;
+    try {
+      const joined = await window.IQZodiacLiveKit.joinLive(liveSessionId, title);
+      if (!joined) {
+        if (liveFormStatus.textContent === connectingMessage) liveFormStatus.textContent = explainLiveFailure('live_connection_failed');
+        return;
+      }
+      clearPendingLiveSession();
+      liveForm.reset();
+      document.querySelector('#live-room-chat').checked = true;
+      liveFormStatus.textContent = 'You are live. The broadcast is now available in the live directory.';
+      await load();
+    } catch (error) {
+      if (liveFormStatus.textContent === connectingMessage) liveFormStatus.textContent = explainLiveFailure(String(error?.message || 'live_connection_failed'));
+    } finally {
+      liveHostActionInProgress = false;
+      if (liveRetryButton) liveRetryButton.disabled = false;
+      if (liveCancelButton) liveCancelButton.disabled = false;
+    }
+  };
+  liveForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (liveHostActionInProgress) return;
+    if (pendingLiveSession) { await joinPendingLiveSession(); return; }
+    const submitButton = liveForm.querySelector('button[type="submit"]');
+    liveHostActionInProgress = true;
+    if (submitButton) submitButton.disabled = true;
+    liveFormStatus.textContent = 'Creating your broadcast…';
+    const title = document.querySelector('#live-room-title').value.trim();
+    const description = document.querySelector('#live-room-description').value.trim();
+    const category = document.querySelector('#live-room-category').value;
+    const visibility = document.querySelector('#live-room-visibility').value;
+    const roomSettings = { max_viewers: Number(document.querySelector('#live-room-max-viewers').value || 100), allow_chat: document.querySelector('#live-room-chat').checked, welcome_message: document.querySelector('#live-room-welcome').value.trim() };
+    try {
+      const client = await window.IQZodiacSupabase.ready;
+      const { data: liveSessionId, error } = await client.rpc('iqzodiac_create_live_session', { p_title: title, p_description: description, p_category: category, p_visibility: visibility, p_room_settings: roomSettings });
+      if (error) throw error;
+      if (typeof liveSessionId !== 'string' || !liveSessionIdPattern.test(liveSessionId)) throw new Error('invalid_live_session_id');
+      savePendingLiveSession({ id: liveSessionId, title });
+      liveHostActionInProgress = false;
+      await joinPendingLiveSession(liveSessionId, title);
+    } catch (error) {
+      const code = String(error?.message || '');
+      liveFormStatus.textContent = code === 'live_streaming_disabled' ? 'Live broadcasting is currently disabled by the platform.' : (code === 'vip_feature_access_denied' ? 'Live broadcasting is not enabled for this account.' : (code === 'invalid_live_session_id' ? 'The server created the broadcast but did not return a valid session ID; reload the live directory and contact support before creating another.' : (error?.message || 'Could not create the broadcast.')));
+    } finally {
+      liveHostActionInProgress = false;
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+  liveRetryButton?.addEventListener('click', () => { void joinPendingLiveSession(); });
+  liveCancelButton?.addEventListener('click', async () => {
+    if (!pendingLiveSession || liveHostActionInProgress || !window.confirm('Cancel this scheduled broadcast?')) return;
+    liveHostActionInProgress = true;
+    liveCancelButton.disabled = true;
+    if (liveRetryButton) liveRetryButton.disabled = true;
+    try {
+      const client = await window.IQZodiacSupabase.ready;
+      const { data, error } = await client.rpc('iqzodiac_end_live_session', { p_live_session_id: pendingLiveSession.id });
+      if (error || data !== true) throw error || new Error('live_cancel_failed');
+      clearPendingLiveSession();
+      liveFormStatus.textContent = 'The scheduled broadcast was canceled.';
+      await load();
+    } catch (error) {
+      liveFormStatus.textContent = error?.message || 'Could not cancel the scheduled broadcast. It remains available to retry.';
+    } finally {
+      liveHostActionInProgress = false;
+      if (liveCancelButton) liveCancelButton.disabled = false;
+      if (liveRetryButton) liveRetryButton.disabled = false;
+    }
+  });
+  showLiveRecovery();
   load();
 })();
