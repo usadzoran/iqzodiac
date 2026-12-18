@@ -17,7 +17,7 @@
     if (error) throw error;
     const ids = (links || []).map((link) => link.reel_id);
     if (!ids.length) return [];
-    const { data: reels, error: reelsError } = await client.from('reels').select('id,caption,media_path,created_at,duration_seconds').in('id', ids);
+    const { data: reels, error: reelsError } = await client.from('reels').select('id,caption,media_path,created_at,duration_seconds').in('id', ids).eq('status', 'published').eq('is_archived', false);
     if (reelsError) throw reelsError;
     const byId = new Map((reels || []).map((row) => [row.id, row]));
     return Promise.all(ids.map(async (id) => { const row = byId.get(id); return row ? { ...row, signed_url: await signedMedia(client, row) } : { id, unavailable:true }; }));

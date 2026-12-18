@@ -1322,6 +1322,8 @@
       const start = pageIndex * PAGE_SIZE;
       const { data, error } = await client.from('reels')
         .select('id,author_id,caption,media_path,duration_seconds,created_at')
+        .eq('status', 'published')
+        .eq('is_archived', false)
         .order('created_at', { ascending: false })
         .range(start, start + PAGE_SIZE - 1);
       if (error) throw error;
@@ -1362,7 +1364,7 @@
     if (!targetReelId) return;
     let row = reelById.get(targetReelId);
     if (!row) {
-      const { data, error } = await client.from('reels').select('id,author_id,caption,media_path,duration_seconds,created_at').eq('id', targetReelId).maybeSingle();
+      const { data, error } = await client.from('reels').select('id,author_id,caption,media_path,duration_seconds,created_at').eq('id', targetReelId).eq('status', 'published').eq('is_archived', false).maybeSingle();
       if (error) throw error;
       if (!data) return;
       [row] = await enrichRows([data]);
