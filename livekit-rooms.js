@@ -564,6 +564,8 @@
         }).subscribe();
       const token = await tokenRequest('live', roomId, access);
       if (sequence !== liveRequestVersion) return false;
+      const expectedHost = liveHostUserId === liveCurrentUserId;
+      if (Boolean(token.canPublish) !== expectedHost) throw new Error('live_host_permission_mismatch');
       if (!window.LivekitClient?.Room || !window.LivekitClient?.RoomEvent) throw new Error('livekit_client_missing');
       liveRoom = new window.LivekitClient.Room({ adaptiveStream: true, dynacast: true });
       liveRoom.on(window.LivekitClient.RoomEvent.TrackSubscribed, attachLiveTrack);
@@ -587,7 +589,7 @@
       await syncLiveViewerPresence(true);
       liveHeartbeatTimer = window.setInterval(() => { void syncLiveViewerPresence(true); }, 20000);
       liveRoom.remoteParticipants.forEach((participant) => participant.trackPublications.forEach((publication) => { if (publication.track && publication.isSubscribed) attachLiveTrack(publication.track, publication, participant); }));
-      liveIsHost = Boolean(token.canPublish);
+      liveIsHost = expectedHost;
       liveModal.querySelector('[data-live-actions]').dataset.role = liveIsHost ? 'host' : 'viewer';
       liveModal.querySelector('.live-broadcast-shell').dataset.role = liveIsHost ? 'host' : 'viewer';
       liveModal.querySelector('[data-live-end]').hidden = !liveIsHost;
@@ -596,10 +598,11 @@
       liveModal.querySelector('[data-live-earnings]').hidden = !liveIsHost;
       liveModal.querySelector('[data-live-follow]').hidden = liveIsHost || liveHostUserId === liveCurrentUserId;
       if (liveIsHost) {
-        const { data: started, error: startError } = await activeClient.rpc('iqzodiac_start_live_session', { p_live_session_id: roomId });
-        if (startError || started !== true) throw startError || new Error('live_session_start_denied');
         await liveRoom.localParticipant.setMicrophoneEnabled(true);
         await liveRoom.localParticipant.setCameraEnabled(true);
+        if (sequence !== liveRequestVersion) return false;
+        const { data: started, error: startError } = await activeClient.rpc('iqzodiac_start_live_session', { p_live_session_id: roomId });
+        if (startError || started !== true) throw startError || new Error('live_session_start_denied');
         liveModal.querySelector('[data-live-mic]').setAttribute('aria-pressed', 'true');
         liveModal.querySelector('[data-live-mic] [data-live-control-label]').textContent = 'Mute';
         liveModal.querySelector('[data-live-camera]').setAttribute('aria-pressed', 'true');
@@ -614,8 +617,10 @@
     } catch (error) {
       if (sequence !== liveRequestVersion) return false;
       const code = String(error?.message || 'unknown_error');
+      window.dispatchEvent(new CustomEvent('iqzodiac-livekit-live-failed', { detail: { roomId, code } }));
       showLiveStatus(code === 'auth_required' ? 'Please sign in to join this live broadcast.' : `Could not join the live broadcast (${code}).`, 'error');
       console.error('[IQZodiac realtime] live connection failed', error);
+      if (liveHostUserId && liveHostUserId === liveCurrentUserId) await closeLive(false);
       return false;
     }
   };
