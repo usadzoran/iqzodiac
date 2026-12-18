@@ -273,6 +273,7 @@
   let liveCurrentUserId = '';
   let liveAllowChat = true;
   let liveSelectedGift = null;
+  let liveGiftSendingReady = false;
   let liveLikeLastSentAt = 0;
   let liveHeartbeatTimer = null;
   let liveAccessToken = '';
@@ -355,7 +356,7 @@
     liveModal.querySelectorAll('[data-live-overlay]').forEach((button) => button.addEventListener('click', () => setLiveOverlay(button.dataset.liveOverlay)));
     liveModal.querySelector('[data-live-like]').addEventListener('click', async () => { const now = Date.now(); if (!liveRoomId || now - liveLikeLastSentAt < 700 || !activeClient) return; liveLikeLastSentAt = now; const button = liveModal.querySelector('[data-live-like]'); button.classList.add('is-pressed'); window.setTimeout(() => button.classList.remove('is-pressed'), 220); try { const { data, error } = await activeClient.rpc('iqzodiac_live_like', { p_live_session_id: liveRoomId }); if (error) throw error; liveLikeCount = Number(data ?? liveLikeCount); updateLiveLikeDisplay(); void refreshLiveLikeCount(); } catch (error) { if (error?.message === 'live_like_rate_limited') return; showLiveStatus('Your like could not be sent.', 'error'); console.warn('[IQZodiac realtime] live like failed', error); } });
     liveModal.querySelector('[data-live-gift]').addEventListener('click', () => { const panel = liveModal.querySelector('[data-live-gift-panel]'); panel.hidden = !panel.hidden; liveModal.querySelector('[data-live-effects-panel]').hidden = true; liveModal.querySelector('[data-live-effects-toggle]').setAttribute('aria-expanded', 'false'); });
-    liveModal.querySelector('[data-live-send-gift]').addEventListener('click', async (event) => { if (!liveSelectedGift || !liveRoomId || !window.IQZodiacData?.adapter) return; const button = event.currentTarget; button.disabled = true; const note = liveModal.querySelector('[data-live-gift-note]'); try { const transaction = await window.IQZodiacData.adapter.sendGift({ liveSessionId: liveRoomId, giftId: liveSelectedGift.id, quantity: 1, idempotencyKey: crypto.randomUUID() }); showLiveGift(transaction, false); if (note) note.textContent = 'Gift sent successfully.'; } catch (error) { if (note) note.textContent = error?.message === 'insufficient_coins' ? 'Insufficient coins.' : 'Gift was not sent; no balance was deducted.'; } finally { button.disabled = !liveSelectedGift; } });
+    liveModal.querySelector('[data-live-send-gift]').addEventListener('click', async (event) => { const note = liveModal.querySelector('[data-live-gift-note]'); if (!liveGiftSendingReady) { if (note) note.textContent = document.documentElement.lang.toLowerCase().startsWith('ar') ? 'إرسال الهدايا مغلق حتى اكتمال برمجة المحفظة.' : 'Gift sending is disabled until wallet setup is complete.'; return; } if (!liveSelectedGift || !liveRoomId || !window.IQZodiacData?.adapter) return; const button = event.currentTarget; button.disabled = true; try { const transaction = await window.IQZodiacData.adapter.sendGift({ liveSessionId: liveRoomId, giftId: liveSelectedGift.id, quantity: 1, idempotencyKey: crypto.randomUUID() }); showLiveGift(transaction, false); if (note) note.textContent = 'Gift sent successfully.'; } catch (error) { if (note) note.textContent = error?.message === 'insufficient_coins' ? 'Insufficient coins.' : 'Gift was not sent; no balance was deducted.'; } finally { button.disabled = !liveSelectedGift || !liveGiftSendingReady; } });
     liveModal.querySelector('[data-live-follow]').addEventListener('click', async (event) => { const button = event.currentTarget; if (!liveHostUserId || liveHostUserId === liveCurrentUserId || !activeClient) return; button.disabled = true; try { const { data, error } = await activeClient.rpc('toggle_follow', { p_followed_id: liveHostUserId }); if (error) throw error; setLiveFollowState(Boolean(data)); } catch (error) { showLiveStatus('Could not update follow status.', 'error'); console.warn('[IQZodiac realtime] follow update failed', error); } finally { button.disabled = false; } });
     liveModal.querySelector('[data-live-comment-form]').addEventListener('submit', async (event) => { event.preventDefault(); const input = liveModal.querySelector('[data-live-comment-input]'); const value = input.value.trim(); if (!liveAllowChat || !value || !liveRoomId || !activeClient || !liveCurrentUserId) return; const button = event.currentTarget.querySelector('button[type=submit]'); button.disabled = true; try { const { data, error } = await activeClient.from('vip_live_chat_messages').insert({ live_session_id: liveRoomId, sender_user_id: liveCurrentUserId, body: value }).select('id,body,sender_user_id').single(); if (error) throw error; input.value = ''; const labels = await resolveLiveLabels(activeClient, [data.sender_user_id]); addLiveComment(data.body, labels.get(data.sender_user_id) || 'You', data.id); } catch (error) { showLiveStatus(error?.message === 'live_user_banned' ? 'You cannot comment in this broadcast.' : 'Comment could not be sent.', 'error'); } finally { button.disabled = false; } });
     return liveModal;
@@ -365,8 +366,67 @@
   const setLiveOverlay = (overlay) => { liveOverlay = liveOverlay === overlay ? 'none' : overlay; const node = liveModal?.querySelector('[data-live-effect-overlay]'); if (node) { node.className = `live-effect-overlay ${liveOverlay === 'none' ? '' : `is-${liveOverlay}`}`; } liveModal?.querySelectorAll('[data-live-overlay]').forEach((button) => button.classList.toggle('is-selected', button.dataset.liveOverlay === liveOverlay)); };
   const updateLiveViewers = (count = null) => { if (!liveModal) return; const visibleCount = count !== null && count !== undefined && Number.isFinite(Number(count)) ? Number(count) : Math.max(0, liveRoom?.remoteParticipants?.size || 0); liveModal.querySelector('[data-live-viewers]').textContent = `${visibleCount} viewers`; };
   const syncLiveViewerPresence = async (present = true) => { if (!activeClient || !liveRoomId) return; try { const { data, error } = await activeClient.rpc('iqzodiac_live_heartbeat', { p_live_session_id: liveRoomId, p_present: present }); if (error) throw error; if (present) updateLiveViewers(data); } catch (error) { console.warn('[IQZodiac realtime] viewer heartbeat failed', error); } };
-  const escapeLiveHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[character]));
-  const loadLiveGifts = async (client) => { const list = liveModal?.querySelector('[data-live-gift-list]'); const note = liveModal?.querySelector('[data-live-gift-note]'); const send = liveModal?.querySelector('[data-live-send-gift]'); if (!list) return; const { data, error } = await client.from('vip_gifts').select('id,name,gift_code,price_coins,icon_asset_ref').eq('is_active', true).order('sort_order', { ascending: true }).limit(24); if (error || !data?.length) { list.innerHTML = '<small>No active gifts are available yet.</small>'; if (note) note.textContent = 'The gift catalog is unavailable.'; return; } liveGiftCatalog = new Map(data.map((gift) => [gift.id, gift])); list.innerHTML = data.map((gift) => `<button type="button" data-gift-id="${escapeLiveHtml(gift.id)}" title="${escapeLiveHtml(gift.name)}">${escapeLiveHtml(gift.icon_asset_ref || '🎁')} ${escapeLiveHtml(gift.name)}<small>${escapeLiveHtml(gift.price_coins)} coins</small></button>`).join(''); list.querySelectorAll('[data-gift-id]').forEach((button) => button.addEventListener('click', () => { liveSelectedGift = data.find((gift) => gift.id === button.dataset.giftId) || null; list.querySelectorAll('[data-gift-id]').forEach((item) => item.classList.remove('is-selected')); button.classList.add('is-selected'); if (send) send.disabled = !liveSelectedGift; if (note) note.textContent = liveSelectedGift ? `${liveSelectedGift.name} selected · ${liveSelectedGift.price_coins} coins.` : ''; })); if (note) note.textContent = 'Select a gift, then confirm sending.'; };
+  const loadLiveGifts = async (client) => {
+    const list = liveModal?.querySelector('[data-live-gift-list]');
+    const note = liveModal?.querySelector('[data-live-gift-note]');
+    const send = liveModal?.querySelector('[data-live-send-gift]');
+    if (!list) return;
+    const isArabic = document.documentElement.lang.toLowerCase().startsWith('ar');
+    const coinUnit = isArabic ? 'كوين' : 'coins';
+    const walletLockNote = isArabic ? 'سيُتاح إرسال الهدايا بعد برمجة المحفظة.' : 'Gift sending unlocks after wallet setup is complete.';
+    liveGiftSendingReady = false;
+    if (send) { send.disabled = true; send.textContent = isArabic ? 'يتطلب إعداد المحفظة' : 'Wallet setup required'; }
+    const [catalog, readiness] = await Promise.all([
+      client.from('vip_gifts').select('id,name,name_en,name_ar,gift_code,price_coins,icon_asset_ref,asset_path').eq('is_active', true).order('sort_order', { ascending: true }).limit(100),
+      client.from('vip_feature_status').select('coin_purchases_enabled,coin_payment_provider_ready,gift_sending_enabled,gift_backend_ready,live_provider_ready').eq('singleton', true).maybeSingle(),
+    ]);
+    const { data, error } = catalog;
+    liveGiftSendingReady = !readiness.error && readiness.data?.coin_purchases_enabled === true && readiness.data?.coin_payment_provider_ready === true && readiness.data?.gift_sending_enabled === true && readiness.data?.gift_backend_ready === true && readiness.data?.live_provider_ready === true;
+    if (readiness.error) console.warn('[IQZodiac realtime] gift readiness could not be verified; sending remains locked', readiness.error);
+    if (send) send.textContent = liveGiftSendingReady ? (isArabic ? 'إرسال الهدية المختارة' : 'Send selected gift') : (isArabic ? 'يتطلب إعداد المحفظة' : 'Wallet setup required');
+    if (error || !data?.length) {
+      list.replaceChildren(Object.assign(document.createElement('small'), { textContent: 'No active gifts are available yet.' }));
+      if (note) note.textContent = 'The gift catalog is unavailable.';
+      return;
+    }
+    liveGiftCatalog = new Map(data.map((gift) => [gift.id, gift]));
+    list.replaceChildren();
+    for (const gift of data) {
+      const name = (isArabic ? gift.name_ar : gift.name_en) || gift.name || gift.gift_code || 'Gift';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.giftId = gift.id;
+      button.title = `${name} · ${gift.price_coins} ${coinUnit}`;
+      button.setAttribute('aria-label', `${name}, ${gift.price_coins} ${coinUnit}`);
+      const image = document.createElement('img');
+      const code = String(gift.gift_code || '');
+      image.src = typeof gift.asset_path === 'string' && /^\.?\/?assets\/gifts\/[a-z0-9-]+\.svg$/i.test(gift.asset_path)
+        ? gift.asset_path
+        : `./assets/gifts/${encodeURIComponent(code)}.svg`;
+      image.alt = '';
+      image.width = 42;
+      image.height = 42;
+      image.loading = 'lazy';
+      image.onerror = () => { image.hidden = true; };
+      const label = document.createElement('span');
+      label.textContent = name;
+      const price = document.createElement('small');
+      price.textContent = `${gift.price_coins} ${coinUnit}`;
+      button.append(image, label, price);
+      button.addEventListener('click', () => {
+        liveSelectedGift = data.find((item) => item.id === button.dataset.giftId) || null;
+        list.querySelectorAll('[data-gift-id]').forEach((item) => item.classList.toggle('is-selected', item === button));
+        if (send) send.disabled = !liveSelectedGift || !liveGiftSendingReady;
+        if (note) note.textContent = liveSelectedGift
+          ? (liveGiftSendingReady ? `${name} · ${gift.price_coins} ${coinUnit}.` : `${name} · ${gift.price_coins} ${coinUnit}. ${walletLockNote}`)
+          : '';
+      });
+      list.append(button);
+    }
+    if (note) note.textContent = liveGiftSendingReady
+      ? (isArabic ? 'اختر هدية لمعاينة قيمتها.' : 'Select a gift to preview its coin amount.')
+      : (isArabic ? `تصفّح الهدايا ومعاينتها؛ ${walletLockNote}` : `Browse and preview gifts; ${walletLockNote}`);
+  };
   const updateLiveGiftSummary = () => renderLiveGiftDashboard();
   const showLiveGift = (transaction, broadcast = false, render = true) => {
     if (!transaction || transaction.status !== 'settled' || !transaction.id || liveGiftSeenIds.has(transaction.id)) return;

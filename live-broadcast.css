@@ -58,7 +58,8 @@
 .live-comment-form input { min-width: 0; min-height: 44px; flex: 1 1 auto; padding: 0 14px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(5,8,18,.72); color: #fff; font: inherit; font-size: 13px; outline: none; }
 .live-comment-form input:focus { border-color: rgba(131,229,232,.75); }
 .live-comment-form button,.live-gift-send { min-height: 44px; padding: 0 16px; border: 1px solid rgba(131,229,232,.48); border-radius: 999px; background: rgba(131,229,232,.18); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
-.live-comment-form button:disabled,.live-gift-send:disabled { opacity: .56; cursor: wait; }
+.live-comment-form button:disabled { opacity: .56; cursor: wait; }
+.live-gift-send:disabled { opacity: .56; cursor: not-allowed; }
 .live-end-button { justify-self: center; min-height: 42px; min-width: 170px; padding: 0 24px; border: 1px solid rgba(255,96,133,.72); border-radius: 999px; background: linear-gradient(135deg,#ff537c,#e92761); box-shadow: 0 8px 24px rgba(233,39,97,.22); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
 .live-broadcast-status { margin: 0; padding: 5px 9px; border-radius: 8px; background: rgba(5,8,18,.72); color: #dcecff; font-size: 10px; text-align: center; }
 .live-broadcast-status[hidden] { display: none; }
@@ -70,8 +71,10 @@
 .live-panel-heading { display: flex; align-items: center; justify-content: space-between; }
 .live-panel-heading strong,.live-gift-panel>strong { font-size: 13px; }
 .live-panel-heading button { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: transparent; color: #fff; font-size: 20px; cursor: pointer; }
-.live-gift-panel>div[data-live-gift-list] { display: flex; flex-wrap: wrap; gap: 7px; }
-.live-gift-panel [data-live-gift-list] button { display: grid; min-width: 72px; gap: 4px; padding: 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.07); color: #fff; cursor: pointer; font-size: 11px; }
+.live-gift-panel>div[data-live-gift-list] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.live-gift-panel [data-live-gift-list] button { display: grid; min-width: 0; min-height: 88px; justify-items: center; align-content: start; gap: 4px; padding: 8px 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.07); color: #fff; cursor: pointer; font-size: 11px; text-align: center; }
+.live-gift-panel [data-live-gift-list] button img { width: 42px; height: 42px; object-fit: contain; }
+.live-gift-panel [data-live-gift-list] button span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; }
 .live-gift-panel [data-live-gift-list] button.is-selected { border-color: #83e5e8; background: rgba(131,229,232,.19); }
 .live-gift-panel [data-live-gift-list] button small { color: #83e5e8; font-size: 9px; }
 .live-gift-panel>small { color: #b2bdd4; font-size: 10px; }
