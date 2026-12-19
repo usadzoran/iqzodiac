@@ -25,6 +25,15 @@
 .store-cash-panel p:not(.admin-kicker){max-width:760px;color:var(--admin-muted);font-size:12px;line-height:1.9}
 .admin-cash-status{display:inline-flex;margin-top:8px;padding:6px 10px;border:1px solid rgba(131,229,232,.28);border-radius:7px;background:rgba(131,229,232,.07);color:var(--admin-cyan);font-size:11px}
 .store-market-panel .referral-status-text[data-error="true"]{color:#ff9494}
+.premium-zone-admin-card{margin:10px 0;padding:16px}
+.admin-section-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.admin-section-panel-heading h2{margin:3px 0 7px;font-size:19px}
+.admin-section-panel-heading p:not(.admin-kicker){max-width:700px;margin:0;color:var(--admin-muted);font-size:11px;line-height:1.8}
+.premium-zone-gates{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+.premium-zone-gates .admin-stat strong{font-size:15px}
+.premium-zone-gates [data-ready="false"]{color:#ffbd86}
+.premium-zone-gates [data-ready="true"]{color:#83e5e8}
+#premium-zone-admin-status[data-error="true"]{border-color:rgba(255,120,120,.3);color:#ffaaaa}
 .admin-main-tabs.is-replaced-by-sections{display:none!important}
 .ai-management-panel{margin-top:10px;padding:18px}
 .ai-management-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 14px;padding:0;background:transparent}
@@ -36,5 +45,5 @@
 .ai-management-locked h3{margin:0 0 5px;font-size:13px}.ai-management-locked p{margin:0;color:var(--admin-muted);font-size:10px;line-height:1.8}
 .ai-permission-fieldset{margin:16px 0 0;padding:15px;border:1px solid var(--admin-line);border-radius:9px;opacity:.58}.ai-permission-fieldset legend{padding:0 7px;color:var(--admin-cyan);font-size:12px}.ai-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ai-permission-grid label{display:flex;align-items:flex-start;gap:9px;min-height:54px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:7px;background:rgba(255,255,255,.025);color:var(--admin-text)}.ai-permission-grid input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--admin-cyan)}.ai-permission-grid strong,.ai-permission-grid small{display:block}.ai-permission-grid strong{font-size:11px}.ai-permission-grid small{margin-top:3px;color:var(--admin-muted);font-size:9px;line-height:1.5}.ai-management-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:14px}.ai-management-actions .admin-button:disabled{cursor:not-allowed;opacity:.48}
 @media(max-width:1050px){.admin-section-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.admin-section-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.admin-section-tab{align-items:flex-start;min-height:54px;padding:8px;font-size:10px}.admin-section-tab-number{flex-basis:26px;height:26px}.admin-section-notice{padding:13px}.admin-section-notice-actions{display:grid;grid-template-columns:1fr}.admin-section-notice-actions .admin-button{width:100%;text-align:center}.store-market-panel,.store-cash-panel{padding:12px}.store-market-panel .admin-toolbar-heading{align-items:stretch;flex-direction:column}.ai-management-panel{padding:13px}.ai-management-intro{flex-direction:column}.ai-management-status{align-self:flex-start}.ai-permission-grid{grid-template-columns:1fr}.ai-management-actions{display:grid;grid-template-columns:1fr}.ai-management-actions .admin-button{width:100%}}
+@media(max-width:620px){.admin-section-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.admin-section-tab{align-items:flex-start;min-height:54px;padding:8px;font-size:10px}.admin-section-tab-number{flex-basis:26px;height:26px}.admin-section-notice{padding:13px}.admin-section-notice-actions{display:grid;grid-template-columns:1fr}.admin-section-notice-actions .admin-button{width:100%;text-align:center}.store-market-panel,.store-cash-panel{padding:12px}.store-market-panel .admin-toolbar-heading{align-items:stretch;flex-direction:column}.admin-section-panel-heading{flex-direction:column}.admin-section-panel-heading .admin-button{width:100%;text-align:center}.premium-zone-admin-card{padding:12px}.premium-zone-gates{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-management-panel{padding:13px}.ai-management-intro{flex-direction:column}.ai-management-status{align-self:flex-start}.ai-permission-grid{grid-template-columns:1fr}.ai-management-actions{display:grid;grid-template-columns:1fr}.ai-management-actions .admin-button{width:100%}}
 @media(max-width:360px){.admin-section-tab{gap:6px;padding:7px;font-size:9px}}

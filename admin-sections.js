@@ -13,6 +13,7 @@
       subtabs: [
         { key: 'marketplace', label: 'إعلانات Market' },
         { key: 'vip', label: 'إدارة VIP' },
+        { key: 'premium-zone-admin', label: 'Premium / Adult' },
         { key: 'cash-transactions', label: 'المعاملات النقدية' },
       ],
     },
@@ -23,11 +24,10 @@
       },
     },
     adult: {
-      view: 'media',
-      mediaKind: 'reel',
       notice: {
-        title: 'محتوى البالغين و3D وPremium',
-        body: 'المتاح هنا هو مراجعة Reels العامة فقط. لا توجد لوحة مخصصة لتصنيف محتوى البالغين أو إدارة الصور الخاصة أو نماذج 3D أو بث Premium.',
+        title: 'Adult Zone — قيد التجهيز',
+        body: 'هذا القسم مستقل عن Media. لا تظهر هنا Reels العادية أو أدواتها. حالة Adult Reels وPremium Live وبوابات التحقق والدفع تُدار من تبويب Premium / Adult ضمن المتجر وVIP، وستبقى الميزات مغلقة حتى اكتمال التجهيز.',
+        actions: [{ label: 'معاينة صفحة قريباً', href: './adult-zone.html' }],
       },
     },
     reports: {

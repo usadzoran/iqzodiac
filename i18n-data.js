@@ -447,7 +447,22 @@ window.IQZodiacTranslations = {
     "Full body visible, with no objects covering it.": "الجسم ظاهر بالكامل ولا تحجبه أي أشياء.",
     "Same upright pose, arm spacing, camera distance and lighting.": "الوضعية مستقيمة، والمسافة بين الذراعين والكاميرا والإضاءة ثابتة.",
     "Image checks estimate size, exposure, contrast and sharpness only. Check body completeness, obstructions and pose consistency yourself; the app does not recognize bodies or faces.": "تفحص الصور من حيث الحجم والتعريض والتباين والوضوح فقط. تحقق بنفسك من ظهور الجسم كاملًا وعدم وجود عوائق وثبات الوضعية؛ لا يتعرف التطبيق على الأجسام أو الوجوه.",
-    "Illustration: stand upright with arms slightly away from the body, full body framed by the camera, and turn to the marked views.": "رسم توضيحي: قف باستقامة وأبعد الذراعين قليلًا عن الجسم، وأظهر الجسم كاملًا في إطار الكاميرا ثم استدر للزوايا المحددة."
+    "Illustration: stand upright with arms slightly away from the body, full body framed by the camera, and turn to the marked views.": "رسم توضيحي: قف باستقامة وأبعد الذراعين قليلًا عن الجسم، وأظهر الجسم كاملًا في إطار الكاميرا ثم استدر للزوايا المحددة.",
+    "Adult Zone — IQZodiac": "قسم +18 — IQZodiac",
+    "18+ features are not yet available": "مزايا +18 غير متاحة بعد",
+    "A separate, age-restricted space": "مساحة مستقلة مقيّدة بالعمر",
+    "Coming soon": "قريبًا",
+    "This space is being prepared with age assurance, documented consent, private media storage, and active moderation.": "يجري تجهيز هذه المساحة مع التحقق العمري والموافقات الموثقة والتخزين الخاص والإشراف الفعلي.",
+    "Adult Reels": "ريلز للكبار",
+    "Independent short-video space. Not available yet.": "مساحة فيديو قصيرة مستقلة. غير متاحة بعد.",
+    "Premium Live": "بث Premium المباشر",
+    "+18 live broadcasts with a separate paid ticket for each stream.": "بثوث مباشرة +18 بتذكرة مدفوعة مستقلة لكل بث.",
+    "No adult media, live room, or checkout is available here. Premium Live will remain closed until age verification, provider approval, and secure payment processing are ready.": "لا تتوفر هنا وسائط للكبار أو غرفة بث أو عملية شراء. سيبقى Premium Live مغلقًا حتى تجهيز التحقق العمري وموافقة المزود ومعالجة الدفع الآمنة.",
+    "Back to IQZodiac home": "العودة إلى الرئيسية",
+    "IQZodiac · 18+ features are not yet available": "IQZodiac · مزايا +18 غير متاحة بعد",
+    "AGE-RESTRICTED · COMING SOON": "مقيّد بالعمر · قريبًا",
+    "Adult Reels and Premium Live are being prepared separately. Premium Live is planned with a paid ticket for each stream.": "يجري تجهيز Adult Reels وPremium Live بشكل مستقل. ومن المخطط أن يكون الدخول إلى كل بث Premium بتذكرة مدفوعة خاصة به.",
+    "Preview": "معاينة"
   },
   "arToEn": {
     "إيقاف الـReel مؤقتًا": "Pause Reel",
