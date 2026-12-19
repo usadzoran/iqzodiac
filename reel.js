@@ -77,7 +77,7 @@
       invalidVideo: 'Choose a supported video file.', invalidAudio: 'Choose an audio file for the soundtrack.', tooLarge: 'The video must be 50 MB or smaller.', audioTooLarge: 'The soundtrack must be 50 MB or smaller.', tooLong: 'Reels can be no longer than 6 minutes.', checking: 'Checking video duration…', ready: 'Ready to publish.',
       editing: 'Preparing edited video', editUnsupported: 'This browser cannot export video edits. Try a recent browser or remove the text and soundtrack edits.', editFailed: 'The edited video could not be prepared. Try again or publish without edits.', editedTooLarge: 'The edited video exceeds 50 MB. Use a shorter clip or a smaller soundtrack.',
       publishing: 'Publishing your Reel…', saved: 'Your Reel is now in your orbit.', failed: 'Your Reel could not be published. Try again.',
-      like: 'Like', liked: 'Liked', save: 'Save', savedReel: 'Saved', comments: 'Comments', comment: 'comment', commentsPlural: 'comments', replies: 'Replies', share: 'Share', download: 'Download', downloaded: 'Download started.', downloadFailed: 'The Reel could not be downloaded.', mute: 'Mute', unmute: 'Turn sound on', wideView: 'Wide View', exitWideView: 'Exit Wide View', editComment: 'Edit comment', deleteComment: 'Delete comment', reply: 'Reply', replyPlaceholder: 'Write a reply…', postReply: 'Send reply', replySaved: 'Reply added.', replyFailed: 'Reply could not be added.', saveComment: 'Save', cancelEdit: 'Cancel', commentUpdated: 'Comment updated.', commentUpdateFailed: 'Comment could not be updated.', deleteReel: 'Delete Reel', confirmDeleteComment: 'Delete this comment?', confirmDeleteCommentWithReplies: 'Delete this comment? Replies will remain in the conversation.', confirmDeleteReel: 'Delete this Reel permanently?', deleteFailed: 'Could not delete this item.', deleted: 'Deleted successfully.',
+      like: 'Like', liked: 'Liked', save: 'Save', savedReel: 'Saved', comments: 'Comments', comment: 'comment', commentsPlural: 'comments', replies: 'Replies', share: 'Share', download: 'Download', downloaded: 'Download started.', downloadFailed: 'The Reel could not be downloaded.', mute: 'Mute', unmute: 'Turn sound on', wideView: 'Wide View', exitWideView: 'Exit Wide View', editComment: 'Edit comment', deleteComment: 'Delete comment', reply: 'Reply', replyPlaceholder: 'Write a reply…', postReply: 'Send reply', replySaved: 'Reply added.', replyFailed: 'Reply could not be added.', saveComment: 'Save', cancelEdit: 'Cancel', commentUpdated: 'Comment updated.', commentUpdateFailed: 'Comment could not be updated.', hideReel: 'Hide Reel', confirmHideReel: 'Hide this Reel from your profile and the Reels feed? You can restore it from your Reel profile archive.', reelHidden: 'Reel hidden. You can restore it from your Reel profile archive.', deleteReel: 'Delete Reel', confirmDeleteComment: 'Delete this comment?', confirmDeleteCommentWithReplies: 'Delete this comment? Replies will remain in the conversation.', confirmDeleteReel: 'Delete this Reel permanently?', deleteFailed: 'Could not delete this item.', hideFailed: 'Could not hide this Reel.', deleted: 'Deleted successfully.',
       writeComment: 'Write a comment…', postComment: 'Post comment', commentSaved: 'Comment added.', commentFailed: 'Comment could not be saved.', likeFailed: 'Like could not be saved.', signIn: 'Sign in to interact with Reels.',
       noComments: 'No comments yet. Start the conversation.', commentsFailed: 'Comments could not be loaded.', commentBy: (name) => `Comment by ${name}`,
       copied: 'Link copied.', shareTitle: 'Share this Reel', shareText: 'Watch this Reel on IQZodiac',
@@ -90,7 +90,7 @@
       invalidVideo: 'اختر ملف فيديو مدعومًا.', invalidAudio: 'اختر ملفًا صوتيًا للموسيقى.', tooLarge: 'يجب ألا يتجاوز حجم الفيديو 50 ميغابايت.', audioTooLarge: 'يجب ألا يتجاوز حجم المقطع الصوتي 50 ميغابايت.', tooLong: 'يجب ألا تتجاوز مدة الـ Reel ست دقائق.', checking: 'جارٍ التحقق من مدة الفيديو…', ready: 'الفيديو جاهز للنشر.',
       editing: 'جارٍ تجهيز الفيديو المعدّل', editUnsupported: 'هذا المتصفح لا يدعم تصدير تعديلات الفيديو. استخدم متصفحًا حديثًا أو احذف النص والموسيقى.', editFailed: 'تعذّر تجهيز الفيديو المعدّل. حاول مجددًا أو انشر دون تعديلات.', editedTooLarge: 'تجاوز حجم الفيديو المعدّل 50 ميغابايت. اختر مقطعًا أقصر أو موسيقى أصغر.',
       publishing: 'جارٍ نشر الـ Reel…', saved: 'تم نشر الـ Reel.', failed: 'تعذّر نشر الـ Reel. حاول مجددًا.',
-      like: 'إعجاب', liked: 'أعجبني', save: 'حفظ', savedReel: 'محفوظ', comments: 'التعليقات', comment: 'تعليق', commentsPlural: 'تعليقات', replies: 'الردود', share: 'مشاركة', download: 'تنزيل', downloaded: 'بدأ التنزيل.', downloadFailed: 'تعذّر تنزيل الـ Reel.', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', wideView: 'عرض واسع', exitWideView: 'الخروج من العرض الواسع', editComment: 'تعديل التعليق', deleteComment: 'حذف التعليق', reply: 'رد', replyPlaceholder: 'اكتب ردًا…', postReply: 'إرسال الرد', replySaved: 'تمت إضافة الرد.', replyFailed: 'تعذّر إضافة الرد.', saveComment: 'حفظ', cancelEdit: 'إلغاء', commentUpdated: 'تم تعديل التعليق.', commentUpdateFailed: 'تعذّر تعديل التعليق.', deleteReel: 'حذف الـ Reel', confirmDeleteComment: 'هل تريد حذف هذا التعليق؟', confirmDeleteCommentWithReplies: 'هل تريد حذف التعليق؟ ستبقى الردود في المحادثة كتعليقات مستقلة.', confirmDeleteReel: 'هل تريد حذف هذا الـ Reel نهائيًا؟', deleteFailed: 'تعذّر حذف العنصر.', deleted: 'تم الحذف بنجاح.',
+      like: 'إعجاب', liked: 'أعجبني', save: 'حفظ', savedReel: 'محفوظ', comments: 'التعليقات', comment: 'تعليق', commentsPlural: 'تعليقات', replies: 'الردود', share: 'مشاركة', download: 'تنزيل', downloaded: 'بدأ التنزيل.', downloadFailed: 'تعذّر تنزيل الـ Reel.', mute: 'كتم الصوت', unmute: 'تشغيل الصوت', wideView: 'عرض واسع', exitWideView: 'الخروج من العرض الواسع', editComment: 'تعديل التعليق', deleteComment: 'حذف التعليق', reply: 'رد', replyPlaceholder: 'اكتب ردًا…', postReply: 'إرسال الرد', replySaved: 'تمت إضافة الرد.', replyFailed: 'تعذّر إضافة الرد.', saveComment: 'حفظ', cancelEdit: 'إلغاء', commentUpdated: 'تم تعديل التعليق.', commentUpdateFailed: 'تعذّر تعديل التعليق.', hideReel: 'إخفاء مؤقتًا', confirmHideReel: 'إخفاء هذا الـ Reel من ملفك وتغذية Reels؟ يمكنك استعادته من أرشيف ملف Reels.', reelHidden: 'تم إخفاء الـ Reel. يمكنك استعادته من أرشيف ملف Reels.', deleteReel: 'حذف الـ Reel', confirmDeleteComment: 'هل تريد حذف هذا التعليق؟', confirmDeleteCommentWithReplies: 'هل تريد حذف التعليق؟ ستبقى الردود في المحادثة كتعليقات مستقلة.', confirmDeleteReel: 'هل تريد حذف هذا الـ Reel نهائيًا؟', deleteFailed: 'تعذّر حذف العنصر.', hideFailed: 'تعذّر إخفاء الـ Reel.', deleted: 'تم الحذف بنجاح.',
       writeComment: 'اكتب تعليقًا…', postComment: 'نشر التعليق', commentSaved: 'تمت إضافة التعليق.', commentFailed: 'تعذّر حفظ التعليق.', likeFailed: 'تعذّر حفظ الإعجاب.', signIn: 'سجّل الدخول للتفاعل مع Reels.',
       noComments: 'لا توجد تعليقات بعد. ابدأ الحوار.', commentsFailed: 'تعذّر تحميل التعليقات.', commentBy: (name) => `تعليق من ${name}`,
       copied: 'تم نسخ الرابط.', shareTitle: 'مشاركة هذا الـ Reel', shareText: 'شاهد هذا الـ Reel على IQZodiac',
@@ -112,6 +112,18 @@
       const label = button.querySelector('.reel-action-label');
       if (label) label.textContent = t('create');
       button.setAttribute('aria-label', t('create'));
+    });
+    document.querySelectorAll('.reel-hide-button').forEach((button) => {
+      const label = button.querySelector('.reel-action-label');
+      if (label) label.textContent = t('hideReel');
+      button.setAttribute('aria-label', t('hideReel'));
+      button.title = t('hideReel');
+    });
+    document.querySelectorAll('.reel-delete-button').forEach((button) => {
+      const label = button.querySelector('.reel-action-label');
+      if (label) label.textContent = t('deleteReel');
+      button.setAttribute('aria-label', t('deleteReel'));
+      button.title = t('deleteReel');
     });
   };
   const pinnedCommentText = (kind) => {
@@ -980,6 +992,33 @@
     }
   };
 
+  const hideReel = async (card, row, button) => {
+    if (!authenticatedUserId || row.author_id !== authenticatedUserId) return;
+    if (!window.confirm(t('confirmHideReel'))) return;
+    button.disabled = true;
+    try {
+      const { data, error } = await client.from('reels')
+        .update({ is_archived: true })
+        .eq('id', row.id)
+        .eq('author_id', authenticatedUserId)
+        .eq('is_archived', false)
+        .select('id,is_archived')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('reel_not_archived');
+      row.is_archived = true;
+      if (wideViewCard === card) await exitWideView();
+      card.remove();
+      reelById.delete(row.id);
+      if (!feed.querySelector('.reel-card')) setFeedMessage('empty', t('empty'));
+      showToast(t('reelHidden'));
+    } catch (error) {
+      console.warn('Reel could not be archived from the feed.', error);
+      button.disabled = false;
+      showToast(t('hideFailed'));
+    }
+  };
+
   const bindCardActions = (card, row) => {
     const likeButton = card.querySelector('.reel-like-button');
     const commentButton = card.querySelector('.reel-comment-button');
@@ -989,6 +1028,7 @@
     const soundButton = card.querySelector('.reel-sound-button');
     const wideButton = card.querySelector('.reel-wide-button');
     const deleteButton = card.querySelector('.reel-delete-button');
+    const hideButton = card.querySelector('.reel-hide-button');
     const moreButton = card.querySelector('.reel-more-button');
     const actions = card.querySelector('.reel-actions');
     const primaryActions = card.querySelector('.reel-primary-actions');
@@ -1058,6 +1098,7 @@
     });
     wideButton.addEventListener('click', (event) => { event.stopPropagation(); void enterWideView(card); });
     deleteButton?.addEventListener('click', () => { void deleteReel(card, row, deleteButton); });
+    hideButton?.addEventListener('click', () => { void hideReel(card, row, hideButton); });
     const video = card.querySelector('.reel-card-video');
     let lastTouchAt = 0;
     let lastTouchX = 0;
@@ -1196,6 +1237,22 @@
     actions.className = 'reel-actions';
     const deleteAction = row.author_id === authenticatedUserId ? `<button type="button" class="reel-action reel-delete-button" aria-label="${escapeHTML(t('deleteReel'))}" title="${escapeHTML(t('deleteReel'))}"><span class="reel-action-icon" aria-hidden="true">×</span><span class="reel-action-label">${escapeHTML(t('deleteReel'))}</span></button>` : '';
     actions.innerHTML = `<button type="button" class="reel-action reel-like-button" data-reel-id="${escapeHTML(row.id)}" data-liked="${Boolean(row.liked_by_me)}"><span class="reel-action-icon" aria-hidden="true">${row.liked_by_me ? '♥' : '♡'}</span><span class="reel-action-label">${escapeHTML(t(row.liked_by_me ? 'liked' : 'like'))}</span><span class="reel-action-count" data-count="${numeric(row.like_count)}">${escapeHTML(t('count', numeric(row.like_count)))}</span></button><button type="button" class="reel-action reel-save-button" data-reel-id="${escapeHTML(row.id)}" data-saved="${Boolean(row.saved_by_viewer)}"><span class="reel-action-icon" aria-hidden="true">${row.saved_by_viewer ? '🔖' : '▱'}</span><span class="reel-action-label">${escapeHTML(t(row.saved_by_viewer ? 'savedReel' : 'save'))}</span></button><button type="button" class="reel-action reel-comment-button" data-reel-id="${escapeHTML(row.id)}" aria-label="${escapeHTML(t('comments'))}"><span class="reel-action-icon" aria-hidden="true">▱</span><span class="reel-action-label">${escapeHTML(t('comments'))}</span><span class="reel-action-count" data-count="${numeric(row.comment_count)}">${escapeHTML(t('count', numeric(row.comment_count)))}</span></button><button type="button" class="reel-action reel-share-button"><span class="reel-action-icon" aria-hidden="true">↗</span><span class="reel-action-label">${escapeHTML(t('share'))}</span></button><button type="button" class="reel-action reel-download-button"><span class="reel-action-icon" aria-hidden="true">↓</span><span class="reel-action-label">${escapeHTML(t('download'))}</span></button><button type="button" class="reel-action reel-sound-button"><span class="reel-action-icon reel-sound-icon" aria-hidden="true">♫</span><span class="reel-action-label">${escapeHTML(t('unmute'))}</span></button><button type="button" class="reel-action reel-wide-button"><span class="reel-action-icon reel-wide-icon" aria-hidden="true">⛶</span><span class="reel-action-label">${escapeHTML(t('wideView'))}</span></button>${deleteAction}`;
+    if (row.author_id === authenticatedUserId) {
+      const hideButton = document.createElement('button');
+      hideButton.type = 'button';
+      hideButton.className = 'reel-action reel-hide-button';
+      hideButton.setAttribute('aria-label', t('hideReel'));
+      hideButton.title = t('hideReel');
+      const hideIcon = document.createElement('span');
+      hideIcon.className = 'reel-action-icon';
+      hideIcon.setAttribute('aria-hidden', 'true');
+      hideIcon.textContent = '◉';
+      const hideLabel = document.createElement('span');
+      hideLabel.className = 'reel-action-label';
+      hideLabel.textContent = t('hideReel');
+      hideButton.append(hideIcon, hideLabel);
+      actions.append(hideButton);
+    }
     const reportButton = document.createElement('button');
     reportButton.type = 'button'; reportButton.className = 'reel-action'; reportButton.dataset.reportSection = 'reels'; reportButton.dataset.reportId = row.id; reportButton.setAttribute('aria-label', 'الإبلاغ عن هذا الريل');
     reportButton.innerHTML = '<span class="reel-action-icon" aria-hidden="true">⚑</span><span class="reel-action-label">إبلاغ</span>';

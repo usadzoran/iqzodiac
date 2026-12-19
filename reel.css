@@ -1559,3 +1559,5 @@ body.reel-page .reel-topbar-actions {
 body.reel-page.reel-no-reels .reel-topbar-actions {
   display: flex !important;
 }
+
+.reel-hide-button .reel-action-icon{color:#a6ffdf}.reel-hide-button:hover,.reel-hide-button:focus-visible{border-color:rgba(166,255,223,.55);background:rgba(166,255,223,.1)}.reel-actions .reel-delete-button{border-color:rgba(255,111,125,.4);background:rgba(255,111,125,.08)}.reel-actions .reel-delete-button .reel-action-icon{color:#ff9dad}.reel-actions .reel-hide-button,.reel-actions .reel-delete-button{min-height:58px}
