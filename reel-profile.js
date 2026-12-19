@@ -20,8 +20,8 @@
     grid.querySelectorAll('[data-profile-action]').forEach((button) => {
       const action = button.dataset.profileAction;
       const labels = isArabic()
-        ? { archive: 'أرشفة', restore: 'استعادة', delete: 'حذف' }
-        : { archive: 'Archive', restore: 'Restore', delete: 'Delete' };
+        ? { archive: 'إخفاء مؤقتًا', restore: 'استعادة', delete: 'حذف نهائيًا' }
+        : { archive: 'Hide temporarily', restore: 'Restore', delete: 'Delete permanently' };
       const accessible = isArabic()
         ? { archive: 'إخفاء الـ Reel مؤقتًا في الأرشيف', restore: 'استعادة الـ Reel من الأرشيف', delete: 'حذف الـ Reel نهائيًا' }
         : { archive: 'Hide Reel temporarily in archive', restore: 'Restore Reel from archive', delete: 'Delete Reel permanently' };
@@ -199,6 +199,13 @@
 
   function renderCurrentView() {
     const visibleRows = profileRows.filter((row) => Boolean(row.is_archived) === showingArchive);
+    const ownerActionsNote = document.getElementById('profile-owner-actions-note');
+    if (ownerActionsNote) {
+      ownerActionsNote.hidden = !canManage;
+      ownerActionsNote.textContent = isArabic()
+        ? 'هذا ملفك: استخدم «إخفاء مؤقتًا» لإزالة الـ Reel من ملفك والتغذية، أو «حذف نهائيًا» لإزالته.'
+        : 'This is your profile: choose “Hide temporarily” to remove a Reel from your profile and feed, or “Delete permanently” to remove it.';
+    }
     updateStats();
     if (heading) heading.textContent = isArabic() ? (showingArchive ? 'Reels المؤرشفة' : 'Reels المنشورة') : (showingArchive ? 'Archived Reels' : 'Published Reels');
     if (archiveToggle) {
@@ -228,8 +235,9 @@
     try {
       const client = await clientReady();
       mediaClient = client;
-      const { data: sessionData } = await client.auth.getSession();
-      const sessionUserId = sessionData.session?.user?.id || '';
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError) throw authError;
+      const sessionUserId = authData.user?.id || '';
       const userId = new URLSearchParams(window.location.search).get('user') || sessionUserId;
       if (!userId) throw new Error('no-user');
       canManage = userId === sessionUserId;
