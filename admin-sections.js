@@ -23,13 +23,7 @@
         body: 'ميزة Match متاحة للمستخدمين، لكن لا توجد حاليًا أداة إدارية مخصصة لإدارة المطابقات أو ملفات المواعدة.',
       },
     },
-    adult: {
-      notice: {
-        title: 'Adult Zone — قيد التجهيز',
-        body: 'هذا القسم مستقل عن Media. لا تظهر هنا Reels العادية أو أدواتها. حالة Adult Reels وPremium Live وبوابات التحقق والدفع تُدار من تبويب Premium / Adult ضمن المتجر وVIP، وستبقى الميزات مغلقة حتى اكتمال التجهيز.',
-        actions: [{ label: 'معاينة صفحة قريباً', href: './adult-zone.html' }],
-      },
-    },
+    adult: { subtabs: [{ key: 'premium-zone-admin', label: 'Premium Reels + Premium Live' }] },
     reports: {
       notice: {
         title: 'الشكاوى والبلاغات',
